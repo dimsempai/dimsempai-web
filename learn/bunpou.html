@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUNPOU N3 ARCHIVE // DIMSEMPAI</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700;1,900&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #e5e5e5;
+      font-family: 'Quantico', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 90px 20px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #contourCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+
+    body.hovering .cursor-glow {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+    }
+
+    /* ================= TOP BACK BUTTON ================= */
+    .back-btn-top {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(14, 14, 18, 0.85);
+      border: 1px solid #27272a;
+      color: #e4e4e7;
+      padding: 8px 16px;
+      font-size: 11px;
+      font-family: 'Chakra Petch', monospace;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn-top:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    /* ================= MAIN CONTAINER ================= */
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-section {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #a1a1aa;
+      border: 1px solid #27272a;
+      padding: 4px 14px;
+      margin-bottom: 12px;
+      background: rgba(12, 12, 14, 0.85);
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    }
+
+    .header-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 38px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
+      margin-bottom: 6px;
+    }
+
+    .header-desc {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      color: #71717a;
+      text-transform: uppercase;
+    }
+
+    /* ================= SEARCH BAR ================= */
+    .search-wrapper {
+      margin-bottom: 20px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      color: #71717a;
+      font-size: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(12, 12, 14, 0.85);
+      border: 1px solid #27272a;
+      color: #ffffff;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px 16px 14px 48px;
+      outline: none;
+      backdrop-filter: blur(10px);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: #ffffff;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.12);
+      background: rgba(18, 18, 22, 0.95);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #71717a;
+      margin-bottom: 24px;
+      padding: 0 4px;
+      font-family: 'Chakra Petch', sans-serif;
+      letter-spacing: 1px;
+    }
+
+    /* ================= 2-COLUMN MECHA GRID ================= */
+    .grammar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .grammar-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grammar-card {
+      background: rgba(12, 12, 15, 0.85);
+      border: 1px solid #27272a;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(10px);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .grammar-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #27272a;
+      transition: background 0.2s ease;
+    }
+
+    .grammar-card:hover {
+      border-color: #ffffff;
+      background: rgba(18, 18, 24, 0.95);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(255, 255, 255, 0.06);
+    }
+
+    .grammar-card:hover::before {
+      background: #ffffff;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .badge-no {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: #ffffff;
+      color: #000000;
+      padding: 2px 8px;
+      clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+    }
+
+    .badge-level {
+      font-family: 'Chakra Petch', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #71717a;
+      text-transform: uppercase;
+    }
+
+    .pattern-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .pattern-meaning {
+      font-size: 12px;
+      color: #a1a1aa;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .example-panel {
+      background: rgba(20, 20, 26, 0.7);
+      border: 1px solid #1f1f24;
+      padding: 12px 14px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .example-tag {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #52525b;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .example-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #d4d4d8;
+      word-break: break-word;
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: #71717a;
+      font-size: 13px;
+      letter-spacing: 2px;
+      background: rgba(12, 12, 14, 0.5);
+      border: 1px dashed #27272a;
+    }
+
+    .footer {
+      margin-top: 50px;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #3f3f46;
+      text-transform: uppercase;
+      font-family: 'Quantico', sans-serif;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="contourCanvas"></canvas>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Back to Learn Vault -->
+  <a href="./index.html" class="back-btn-top">◄ LEARN VAULT</a>
+
+  <div class="container">
+    <div class="header-section">
+      <div class="header-badge">// JLPT N3 REPOSITORY V.1</div>
+      <h1 class="header-title">BUNPOU ARCHIVE</h1>
+      <p class="header-desc">Daftar pola tata bahasa esensial & contoh kalimat</p>
+    </div>
+
+    <!-- Search Input -->
+    <div class="search-wrapper">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input type="text" id="searchInput" class="search-input" placeholder="Cari pola bunpou, arti, atau kata kunci..." autocomplete="off">
+    </div>
+
+    <!-- Status -->
+    <div class="status-bar">
+      <span id="resultCount">SHOWING 100 / 100 MODULES</span>
+      <span>N3 GRAMMAR REPO</span>
+    </div>
+
+    <!-- 2-Column Grid Container -->
+    <div class="grammar-grid" id="grammarGrid"></div>
+
+    <div class="footer">
+      DIMSEMPAI.MY.ID // BUNPOU ARCHIVE
+    </div>
+  </div>
+
+  <script>
+    const bunpouData = [
+      { no: 1, pattern: "べつに〜ない", meaning: "Tidak begitu / Lagian tidak", example: "別にLippoへ行きたくないです。/ 別に構わないよ・別にいいですよ。" },
+      { no: 2, pattern: "Kata Benda + 中 (ちゅう)", meaning: "Sedang dalam...", example: "勉強中、会議中 (Banyak digunakan untuk kata kerja golongan III)" },
+      { no: 3, pattern: "Bentuk 〜う・〜たいだけ", meaning: "Melakukan sesuatu sepuasnya / sebisanya", example: "私が奢りますから、食べるだけどんどん食べて下さい。" },
+      { no: 4, pattern: "Kata Benda + だらけ", meaning: "Penuh dengan... (Bersifat negatif)", example: "ゴミだらけのクラスを一緒にきれいにしましょう。/ 3時間もサッカーしていた弟は泥だらけで帰った。" },
+      { no: 5, pattern: "〜どころか", meaning: "Jangankan / Boro-boro", example: "N1どころか、N3も不合格したよ。" },
+      { no: 6, pattern: "どんなに〜ても", meaning: "Tidak peduli sebagaimana pun", example: "どんなに眠くても、彼は学校へ行きます。" },
+      { no: 7, pattern: "〜ふりをする", meaning: "Berpura-pura", example: "知らないふりをしないでよ。/ 彼は病気のふりをします。" },
+      { no: 8, pattern: "〜ますがち", meaning: "Menunjukkan suatu hal yang sering terjadi (cenderung negatif)", example: "私は子供のころ、病気がちだった。/ 休みがち、雨が降りがち。" },
+      { no: 9, pattern: "〜がたい", meaning: "Sulit untuk di......", example: "まじめで上手な彼が不合格するなんて信じがたいですよ。" },
+      { no: 10, pattern: "〜ぎみ", meaning: "Agak (sedikit bernuansa negatif)", example: "仕事が忙しくて、最近疲れ気味だ。/ ちょっと風邪気味です。" },
+      { no: 11, pattern: "〜ほど", meaning: "1. Membandingkan  2. Sampai-sampai...", example: "インドネシアの料理は日本の料理ほどおいしいです。/ 山ほど仕事が多い。" },
+      { no: 12, pattern: "〜ほど〜ない", meaning: "Tidak ada... Se...", example: "あなたほど私が好きな人はいない。" },
+      { no: 13, pattern: "いくら〜ても", meaning: "Berapapun... nya / Segimanapun... nya", example: "いくら頑張っても今N1合格するのは無理です。" },
+      { no: 14, pattern: "〜一方だ (いっぽうだ)", meaning: "Sedang berlangsung dan akan terus terjadi kondisi (mirip 〜ていきます)", example: "これから日本のこどもの数は減る一方だ。" },
+      { no: 15, pattern: "〜一方では〜", meaning: "Di sisi lain / Di satu sisi", example: "あの家賃は値段が高い一方では便利です。" },
+      { no: 16, pattern: "〜ますかけ", meaning: "Masih tersisa / Belum habis (setengah jalan)", example: "この食べかけのパンは誰のですか。" },
+      { no: 17, pattern: "〜から言うと / 〜から見ると", meaning: "Kalau dikatakan dari... / Kalau dilihat dari...", example: "私の経験から言うと、これは解決しにくいもんだいだ。/ 彼の性格から見ると、優しいようです。" },
+      { no: 18, pattern: "Kata Benda の代わりに", meaning: "Sebagai pengganti", example: "父の代わりに私が参りました。" },
+      { no: 19, pattern: "〜っけ", meaning: "Memastikan... (Kalau gak salah... ya?)", example: "昨日私は何をしたっけ。" },
+      { no: 20, pattern: "決して〜ない (けっして〜ない)", meaning: "Sama sekali tidak (Mirip dengan ぜんぜん〜ない)", example: "決して無駄に使いません。" },
+      { no: 21, pattern: "〜ます切る (〜きる)", meaning: "Sampai habis / Selesai sepenuhnya", example: "給料日なのに全部使い切ったよ。/ マラソンを走り切ったのはこれが初めてです。" },
+      { no: 22, pattern: "〜ます切れない (〜きれない)", meaning: "Tidak akan selesai / Tidak mampu menghabiskan", example: "こんなにたくさんあるから今日はやり切れないんだよ。" },
+      { no: 23, pattern: "〜こそ", meaning: "Pasti / Justru karena...", example: "親になってこそ親の気持ちがやっと分かった。" },
+      { no: 24, pattern: "〜う・〜ないこと", meaning: "Bentuk perintah / Larangan (Pamflet, aturan)", example: "使ってからちゃんときれいにすること。/ ここでタバコを吸わないこと。" },
+      { no: 25, pattern: "〜う・〜ないことがある", meaning: "Ada kalanya...... / Kadang tidak", example: "水が自動的に流れることがあります。/ エレベータが使えないこともあります。" },
+      { no: 26, pattern: "〜ことにする", meaning: "Memutuskan (keputusan diri sendiri)", example: "日本で働くことにしました。" },
+      { no: 27, pattern: "〜ことになる", meaning: "Diputuskan oleh pihak lain / Telah menjadi ketetapan", example: "コロナがあっても日曜日 nattest があることになりました。" },
+      { no: 28, pattern: "〜ことはない", meaning: "Tidak perlu", example: "君は忘れるふりをすることはない。/ 心配することはないよ、僕がいるから。" },
+      { no: 29, pattern: "〜くらい", meaning: "Se-, kira-kira, sampai (hiperbola)", example: "なごみにチトラさんくらい綺麗な人はいない。" },
+      { no: 30, pattern: "〜くせに", meaning: "Padahal sebenarnya... Tapi... (kesal/mencela)", example: "分かってるくせにわからないと言う。" },
+      { no: 31, pattern: "〜まま", meaning: "Masih dalam keadaan tetap / Dibiarkan begitu", example: "ドアを開いたまま、寝ちゃだめだよ。" },
+      { no: 32, pattern: "まるで〜", meaning: "Seolah-olah...", example: "あの人はまるでエンジニアのような考え方だ。" },
+      { no: 33, pattern: "めったに〜ない", meaning: "Jarang / Hampir tidak pernah", example: "忙しくてめったに会わない。" },
+      { no: 34, pattern: "(だって)〜もの / 〜もん", meaning: "Karena (alasan membela diri/manja)", example: "だって、彼も好きなんだもん。/ どうして飲まないの？だって、ぜんぜんおいしくないんだもの。" },
+      { no: 35, pattern: "もしかしたら〜", meaning: "Mungkin / Jangan-jangan", example: "もしかしたらお化けがいるかもしれない。" },
+      { no: 36, pattern: "〜向け / 〜向き", meaning: "〜向け: Dibuat/difokuskan untuk | 〜向き: Cocok/tepat digunakan oleh", example: "ドラエモンはこども向けのアニメです。/ Samurai Xは大人向きのアニメです。" },
+      { no: 37, pattern: "〜ながら(も)", meaning: "1. Walaupun  2. Sambil... pun", example: "エマさんは普段優しいながらも怒るときとてもこわいです。/ 通信販売は家にいながらも買物が出来ます。" },
+      { no: 38, pattern: "〜ないことはない", meaning: "Bukannya tidak... (Pernyataan ganda menyangkal)", example: "納豆は食べられないことはないですがあまり好きじゃない。" },
+      { no: 39, pattern: "〜なんか / 〜なんて", meaning: "Semacam/hal sepele seperti... (meremehkan atau kaget)", example: "Lippo なんか行きたくない。/ 試験なんてないほうがいいです。" },
+      { no: 40, pattern: "〜なぜなら", meaning: "Karena (menjelaskan kalimat sebelumnya)", example: "2ヶ月前、N3の試験に不合格した、なぜなら毎日勉強しません。" },
+      { no: 41, pattern: "〜んだって", meaning: "Saya mendengar bahwa... (Katanya)", example: "リンヂさんは2ヶ月前N3の試験に合格したんだって。" },
+      { no: 42, pattern: "〜に違いない (〜にちがいない)", meaning: "Pastinya... (keyakinan pribadi)", example: "君なら明日の試験にきっと合格出来るに違いない。" },
+      { no: 43, pattern: "〜にかけて", meaning: "Sampai dengan... (rentang waktu/tempat)", example: "今日から明日にかけて、ずっと雨が降るそうです。" },
+      { no: 44, pattern: "〜に関する / 〜に関して", meaning: "Mengenai / Berhubungan dengan suatu hal", example: "日本介護に関する本を買いたいです。" },
+      { no: 45, pattern: "〜にかわって", meaning: "Menggantikan kedudukan / Posisi seseorang", example: "忙しいですから、一日中講師にかわって私が担当しています。" },
+      { no: 46, pattern: "〜に比べて", meaning: "Dibandingkan dengan...", example: "大人は子供に比べて、我慢できるべきだ。" },
+      { no: 47, pattern: "〜において / 〜における", meaning: "Pada... / Di... (formal)", example: "日本においてオリンピックが行われる。/ 日本における問題はこどもの数が少ないということです。" },
+      { no: 48, pattern: "〜にしては", meaning: "Untuk ukuran seorang... (di luar ekspektasi)", example: "初心者にしては、N3に合格できた。まるで夢みたいでしょう。" },
+      { no: 49, pattern: "〜にしても", meaning: "Seandainya... pun", example: "貧しいにしてもこじきをぜったいしない。" },
+      { no: 50, pattern: "〜に対して", meaning: "Terhadap...", example: "彼は私に対して優しいです。" },
+      { no: 51, pattern: "〜にとって", meaning: "Bagi...", example: "私にとって彼がハンサムです。" },
+      { no: 52, pattern: "〜について", meaning: "Tentang...", example: "両親について注意してください。" },
+      { no: 53, pattern: "〜につれて", meaning: "Bersama / Seiring dengan berjalannya...", example: "子供が成長するにつれて知識も増える。" },
+      { no: 54, pattern: "〜によると / 〜によれば", meaning: "Menurut / Berdasarkan (ada sumber informasi)", example: "天気予報によれば、明日は一日中雨がふるらしい。" },
+      { no: 55, pattern: "〜によって / 〜による", meaning: "Dengan cara / Tergantung / Diakibatkan oleh / Oleh", example: "国によってきそくが違います。" },
+      { no: 56, pattern: "〜間に (〜あいだに)", meaning: "Selama / Sewaktu...", example: "家で休んでいる間に、テレビをみます。" },
+      { no: 57, pattern: "〜をはじめ", meaning: "Terutama / Mulai dari...", example: "日本には富士山をはじめ、きれいな山がたくさんあります。" },
+      { no: 58, pattern: "〜おかげで", meaning: "Berkat... (hasil positif)", example: "先生のおかげで、私はひらがなとかカタカナとか漢字が書けます。" },
+      { no: 59, pattern: "〜っぱなし", meaning: "Membiarkan begitu saja / Ditinggal dalam kondisi...", example: "扇風機をつけっぱなしにしないでよ！電気の無駄遣いだから。" },
+      { no: 60, pattern: "〜っぽい", meaning: "Seperti / Terkesan... (kebiasaan/karakter)", example: "お祖母さんは子供っぽい。" },
+      { no: 61, pattern: "〜さえ", meaning: "Bahkan... saja (meremehkan/menekankan)", example: "あの人は調理さえできません。" },
+      { no: 62, pattern: "〜さえ〜ば", meaning: "Asal saja... / Kalau saja...", example: "お金さえあれば心配することはない。" },
+      { no: 63, pattern: "〜最中に (〜さいちゅうに)", meaning: "Di tengah-tengah aktifitas terjadi sesuatu mendadak", example: "クラスで勉強している最中に寝ましたから先生に怒られました。" },
+      { no: 64, pattern: "〜せいで", meaning: "Gara-gara... (penyebab hal negatif)", example: "あの人は昨日雨が降るせいでクラスに入れません。" },
+      { no: 65, pattern: "〜次第 (〜しだい)", meaning: "1. Segera setelah...  2. Tergantung pada...", example: "家に着き次第、連絡します。/ 合格できるかどうか、君の努力次第です。" },
+      { no: 66, pattern: "〜しかない", meaning: "Mau tidak mau harus... / Tidak ada jalan lain selain...", example: "約束したから守るしかない。" },
+      { no: 67, pattern: "その結果 (そのけっか)", meaning: "Sebagai hasilnya...", example: "毎日一生懸命勉強している。その結果N3の試験に合格します。" },
+      { no: 68, pattern: "〜そうもない", meaning: "Kelihatannya tidak akan mungkin...", example: "怠けな彼は合格出来そうもない。" },
+      { no: 69, pattern: "〜たびに", meaning: "Setiap kali...", example: "私は言葉を覚えるたびに頭が痛いです。" },
+      { no: 70, pattern: "〜ために", meaning: "1. Demi / Untuk  2. Karena", example: "1. 僕は未来のために働きます。/ 2. あの人はお金がないため買い物をしないことにする。" },
+      { no: 71, pattern: "〜たらいいな / 〜といいな", meaning: "Mudah-mudahan aja... / Berharap...", example: "明日雨が降らないといいな。" },
+      { no: 72, pattern: "たとえ〜ても", meaning: "Kalaupun seandainya...", example: "たとえ遠く離れても浮気なんてしない。" },
+      { no: 73, pattern: "〜たとたん", meaning: "Baru saja... langsung disusul hal mendadak", example: "窓を開けたとたん、強い風が入ってきた。" },
+      { no: 74, pattern: "〜てごらん", meaning: "Cobalah... (perintah halus / atasan ke bawahan)", example: "このケーキ食べてごらん。" },
+      { no: 75, pattern: "〜てはじめて", meaning: "Baru setelah... akhirnya tersadar/tahu", example: "日本に来てはじめて日本語の大切さが分かった。" },
+      { no: 76, pattern: "〜てもかまわない", meaning: "Boleh saja / Tidak apa-apa (mirip 〜てもいいです)", example: "新しい服を買ってもかまいません。" },
+      { no: 77, pattern: "〜といっても", meaning: "Meskipun dibilang begitu, kenyataannya...", example: "今日は日曜日といってもどこへも行けません。" },
+      { no: 78, pattern: "〜というのは", meaning: "Yang dimaksud dengan... adalah...", example: "モチというのは米から作られた食べ物で、中国の伝統的な食べ物です。" },
+      { no: 79, pattern: "〜というと / 〜といえば / 〜といったら", meaning: "Kalau membicarakan... / Dari segi...", example: "中国は人口からいうと世界一だが、人口密度は日本より低い。" },
+      { no: 80, pattern: "〜というより", meaning: "Lebih tepat/pantas dikatakan...", example: "あの学生は出来ないというより、やる気がないのでしょう。" },
+      { no: 81, pattern: "ところで / ところが", meaning: "ところで: Ngomong-ngomong | ところが: Tapi kenyataannya / Meski begitu", example: "どんなに一生懸命働いたところで生活は楽にならない。/ ところで明日何時に出発するの？" },
+      { no: 82, pattern: "〜とおり / 〜どおり", meaning: "Sesuai dengan... / Sama seperti...", example: "昨日のサッカーの試合は、期待されたとおりに日本代表が勝った。/ 予定通りに進んだ。" },
+      { no: 83, pattern: "〜として", meaning: "Sebagai...", example: "男として、決して女性を傷つけない。" },
+      { no: 84, pattern: "(必ずしも)〜とは限らない", meaning: "Belum tentu...", example: "上手な人でも必ずしもいい人だとは限らない。" },
+      { no: 85, pattern: "〜ついでに", meaning: "Sekalian sambil...", example: "銀行へ行くついでに、買い物してきた。" },
+      { no: 86, pattern: "つまり", meaning: "Dengan kata lain / Singkatnya...", example: "試験の結果は70%、つまり合格ということだ。" },
+      { no: 87, pattern: "〜と共に (〜とともに)", meaning: "Bersama-sama / Seiring dengan...", example: "自転車で友達と共に外出したいです。" },
+      { no: 88, pattern: "〜わけだ", meaning: "Sudah sewajarnya / Pantas saja...", example: "日本で働きたいので日本語を勉強するわけだ。" },
+      { no: 89, pattern: "〜わけではない", meaning: "Bukannya tidak... tapi...", example: "散歩したくないわけではないが、とても疲れたので家で休むことにした。" },
+      { no: 90, pattern: "〜わけがない", meaning: "Tidak mungkin...", example: "日本語がとても上手な彼女は合格しないわけがない。" },
+      { no: 91, pattern: "〜わけにはいかない", meaning: "Tidak bisa beralasan / Gak boleh (karena norma/moral)", example: "今回の試合はよく練習しますから負けるわけにはいかない。" },
+      { no: 92, pattern: "〜わりに", meaning: "Untuk ukuran... termasuk... (di luar wajar)", example: "あの人は子供のわりには大人っぽい。" },
+      { no: 93, pattern: "〜ような気がする", meaning: "Merasa / Memiliki firasat...", example: "よく走っていますから少しやせたような気がする。" },
+      { no: 94, pattern: "〜ように", meaning: "Seperti apa yang...", example: "先生が言ったように授業は2時からはじまります。" },
+      { no: 95, pattern: "〜(よ)うとする", meaning: "Saat akan mencoba melakukan...", example: "何か言おうとしたら彼女が行ってしまった。" },
+      { no: 96, pattern: "〜(よ)うとしない", meaning: "Sama sekali tidak ada niat untuk...", example: "彼は試合で諦めようとしない。" },
+      { no: 97, pattern: "〜ずに", meaning: "Tanpa melakukan...", example: "朝ごはんを食べずに学校へ行った。" },
+      { no: 98, pattern: "〜ずに済む (〜ずにすむ)", meaning: "Bisa selesai tanpa harus... (mirip 〜なくていい)", example: "三日間休みだから勉強せずに済むんだ。" },
+      { no: 99, pattern: "〜ずにいられない", meaning: "Tidak tahan untuk tidak... / Terpaksa melakukan", example: "犬に追いかけられて走らずにはいられない。" },
+      { no: 100, pattern: "〜覚えたら絶対合格！", meaning: "100 Pola Bunpou Lengkap Selesai", example: "100 pola tata bahasa N3 berhasil dimuat." }
+    ];
+
+    const grammarGrid = document.getElementById('grammarGrid');
+    const searchInput = document.getElementById('searchInput');
+    const resultCount = document.getElementById('resultCount');
+
+    function renderList(items) {
+      grammarGrid.innerHTML = '';
+      if (items.length === 0) {
+        grammarGrid.innerHTML = '<div class="empty-msg">// NO PATTERN MATCHED //</div>';
+        resultCount.innerText = `SHOWING 0 / ${bunpouData.length} MODULES`;
+        return;
+      }
+
+      resultCount.innerText = `SHOWING ${items.length} / ${bunpouData.length} MODULES`;
+
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'grammar-card';
+        card.innerHTML = `
+          <div class="card-main-info">
+            <div class="card-top">
+              <span class="badge-no">#${String(item.no).padStart(3, '0')}</span>
+              <span class="badge-level">// JLPT N3</span>
+            </div>
+            <h2 class="pattern-title">${item.pattern}</h2>
+            <p class="pattern-meaning">${item.meaning}</p>
+          </div>
+          <div class="example-panel">
+            <div class="example-tag"><i class="fa-solid fa-code"></i> EXAMPLE USAGE</div>
+            <div class="example-text">${item.example}</div>
+          </div>
+        `;
+        grammarGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = bunpouData.filter(item => 
+        item.pattern.toLowerCase().includes(q) || 
+        item.meaning.toLowerCase().includes(q) || 
+        item.example.toLowerCase().includes(q)
+      );
+      renderList(filtered);
+    });
+
+    // Initial load
+    renderList(bunpouData);
+
+    // Cursor Glow
+    const glow = document.getElementById('cursorGlow');
+    window.addEventListener('mousemove', (e) => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    // Canvas Contour Animation
+    const canvas = document.getElementById('contourCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, step = 0;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawDots() {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      for (let x = 0; x < width; x += 24) {
+        for (let y = 0; y < height; y += 24) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      drawDots();
+
+      for (let i = 0; i < 18; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.04 + (i / 18) * 0.1})`;
+        ctx.lineWidth = 1.5;
+
+        for (let x = 0; x <= width; x += 15) {
+          const y = (height / 2) +
+            Math.sin(x * 0.003 + step + (i * 0.2)) * 85 +
+            Math.cos(x * 0.008 - step * 0.5 + (i * 0.1)) * 55 +
+            (i - 9) * 24;
+
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      step += 0.008;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>

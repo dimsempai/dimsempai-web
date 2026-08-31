@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CURRENCY CONVERTER // DIMSEMPAI</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700;1,900&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #e5e5e5;
+      font-family: 'Quantico', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #contourCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+
+    body.hovering .cursor-glow {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+    }
+
+    .back-btn-top {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 999;
+      background: rgba(20, 20, 24, 0.85);
+      border: 1px solid #3f3f46;
+      color: #e4e4e7;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-family: 'Chakra Petch', monospace;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn-top:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-section {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #a1a1aa;
+      border: 1px solid #27272a;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+      background: rgba(12, 12, 14, 0.8);
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    }
+
+    .header-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    .tool-box {
+      background: rgba(12, 12, 14, 0.85);
+      border: 1px solid #27272a;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .tool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #27272a;
+    }
+
+    .tool-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .rate-status {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #a1a1aa;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .input-label {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #71717a;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .input-field-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-symbol {
+      position: absolute;
+      left: 14px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #71717a;
+    }
+
+    .tool-input {
+      width: 100%;
+      background: rgba(20, 20, 24, 0.8);
+      border: 1px solid #27272a;
+      color: #ffffff;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 12px 14px 12px 42px;
+      outline: none;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      transition: all 0.2s ease;
+    }
+
+    .tool-input:focus {
+      border-color: #ffffff;
+      background: rgba(28, 28, 34, 0.9);
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+
+    .swap-btn-container {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .swap-btn {
+      background: rgba(24, 24, 28, 0.8);
+      border: 1px solid #27272a;
+      color: #e4e4e7;
+      padding: 8px 16px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+      transition: all 0.2s ease;
+    }
+
+    .swap-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .quick-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quick-tag {
+      background: rgba(20, 20, 24, 0.8);
+      border: 1px solid #27272a;
+      color: #a1a1aa;
+      font-size: 10px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quick-tag:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+	
+	.currency-select {
+	background: #18181c;
+	border: 1px solid #27272a;
+	color: #ffffff;
+	font-family: 'Chakra Petch', sans-serif;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 2px 6px;
+	outline: none;
+	cursor: pointer;
+	clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+	}
+
+	.currency-select option {
+	background: #0c0c0e;
+	color: #ffffff;
+	}
+  </style>
+</head>
+<body>
+
+  <canvas id="contourCanvas"></canvas>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Back to Tools Vault Button -->
+  <a href="./index.html" class="back-btn-top">◄ TOOLS VAULT</a>
+
+  <div class="container">
+    <div class="header-section">
+      <div class="header-badge">// LIVE CALCULATOR</div>
+      <h1 class="header-title">JPY ⇄ IDR</h1>
+    </div>
+
+<!-- Converter Box -->
+    <div class="tool-box">
+      <div class="tool-header">
+        <span class="tool-title"><i class="fa-solid fa-calculator"></i> REALTIME CONVERTER</span>
+        <span class="rate-status" id="rateStatus">FETCHING RATE...</span>
+      </div>
+
+      <!-- Input 1 (From) -->
+      <div class="input-group">
+        <div class="input-label">
+          <span>FROM</span>
+          <select id="selectFrom" class="currency-select">
+            <option value="JPY" selected>JPY - Japanese Yen</option>
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="SGD">SGD - Singapore Dollar</option>
+            <option value="IDR">IDR - Indonesian Rupiah</option>
+          </select>
+        </div>
+        <div class="input-field-wrapper">
+          <span class="currency-symbol" id="symFrom">¥</span>
+          <input type="number" id="inputFrom" class="tool-input" placeholder="0" value="1000" min="0">
+        </div>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="swap-btn-container">
+        <button class="swap-btn" id="swapBtn" title="Swap Currency">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          <span>SWAP DIRECTION</span>
+        </button>
+      </div>
+
+      <!-- Input 2 (To) -->
+      <div class="input-group">
+        <div class="input-label">
+          <span>TO</span>
+          <select id="selectTo" class="currency-select">
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="SGD">SGD - Singapore Dollar</option>
+            <option value="IDR" selected>IDR - Indonesian Rupiah</option>
+          </select>
+        </div>
+        <div class="input-field-wrapper">
+          <span class="currency-symbol" id="symTo">Rp</span>
+          <input type="text" id="inputTo" class="tool-input" placeholder="0" readonly>
+        </div>
+      </div>
+
+      <!-- Quick Shortcuts -->
+      <div class="quick-tags">
+        <button class="quick-tag" onclick="setPreset(100)">100</button>
+        <button class="quick-tag" onclick="setPreset(500)">500</button>
+        <button class="quick-tag" onclick="setPreset(1000)">1,000</button>
+        <button class="quick-tag" onclick="setPreset(5000)">5,000</button>
+        <button class="quick-tag" onclick="setPreset(10000)">10,000</button>
+      </div>
+    </div>
+
+  <script>
+    const glow = document.getElementById('cursorGlow');
+    const interactiveElements = document.querySelectorAll('a, button, input, .quick-tag');
+
+    window.addEventListener('mousemove', (e) => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    interactiveElements.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    let jpyToIdrRate = 106.5;
+    let isJpyToIdr = true;
+
+// ================= DYNAMIC CURRENCY ENGINE =================
+    const symbols = {
+      JPY: '¥',
+      IDR: 'Rp',
+      USD: '$',
+      EUR: '€',
+      SGD: 'S$'
+    };
+
+    let ratesCache = {};
+    const inputFrom = document.getElementById('inputFrom');
+    const inputTo = document.getElementById('inputTo');
+    const selectFrom = document.getElementById('selectFrom');
+    const selectTo = document.getElementById('selectTo');
+    const symFrom = document.getElementById('symFrom');
+    const symTo = document.getElementById('symTo');
+    const rateStatus = document.getElementById('rateStatus');
+    const swapBtn = document.getElementById('swapBtn');
+
+    async function fetchRates() {
+      const base = selectFrom.value;
+      rateStatus.innerText = `FETCHING ${base} RATE...`;
+
+      try {
+        const res = await fetch(`https://open.er-api.com/v6/latest/${base}`);
+        const data = await res.json();
+        if (data && data.rates) {
+          ratesCache = data.rates;
+          updateRateDisplay();
+        }
+      } catch (err) {
+        rateStatus.innerText = `OFFLINE / ESTIMATION MODE`;
+      }
+      calculate();
+    }
+
+    function updateRateDisplay() {
+      const from = selectFrom.value;
+      const to = selectTo.value;
+      const rate = ratesCache[to] || 1;
+      rateStatus.innerText = `1 ${from} ≈ ${rate.toLocaleString()} ${to}`;
+    }
+
+    function calculate() {
+      const amount = parseFloat(inputFrom.value) || 0;
+      const target = selectTo.value;
+      const rate = ratesCache[target] || 1;
+      const total = amount * rate;
+
+      symFrom.innerText = symbols[selectFrom.value] || '';
+      symTo.innerText = symbols[selectTo.value] || '';
+
+      const maxFraction = target === 'IDR' || target === 'JPY' ? 0 : 2;
+      inputTo.value = new Intl.NumberFormat('en-US', { maximumFractionDigits: maxFraction }).format(total);
+    }
+
+    function swap() {
+      const temp = selectFrom.value;
+      selectFrom.value = selectTo.value;
+      selectTo.value = temp;
+      fetchRates();
+    }
+
+    function setPreset(amount) {
+      inputFrom.value = amount;
+      calculate();
+    }
+
+    selectFrom.addEventListener('change', fetchRates);
+    selectTo.addEventListener('change', () => {
+      updateRateDisplay();
+      calculate();
+    });
+    inputFrom.addEventListener('input', calculate);
+    swapBtn.addEventListener('click', swap);
+
+    // Initial load
+    fetchRates();
+    const canvas = document.getElementById('contourCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, step = 0;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawDots() {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      const gap = 24;
+      const dotSize = 3; 
+
+      for (let x = 0; x < width; x += gap) {
+        for (let y = 0; y < height; y += gap) {
+          ctx.beginPath();
+          ctx.arc(x, y, dotSize / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      drawDots();
+
+      const linesCount = 18;
+      ctx.lineWidth = 1.8;
+
+      for (let i = 0; i < linesCount; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.05 + (i / linesCount) * 0.12})`;
+
+        for (let x = 0; x <= width; x += 15) {
+          const y = (height / 2) +
+            Math.sin(x * 0.003 + step + (i * 0.2)) * 85 +
+            Math.cos(x * 0.008 - step * 0.5 + (i * 0.1)) * 55 +
+            (i - linesCount / 2) * 24;
+
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      step += 0.008;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

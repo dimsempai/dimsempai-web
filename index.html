@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DIMSEMPAI //</title>
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="DIMSEMPAI // OFFICIAL">
+  <meta property="og:description" content="mas-mas konvensional pada umumnya">
+  <meta property="og:url" content="https://dimsempai.my.id/">
+  <meta property="og:theme-color" content="#ffffff">
+
+  <!-- Font Awesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700;1,900&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #e5e5e5;
+      font-family: 'Quantico', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 70px 16px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #contourCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+
+    body.hovering .cursor-glow {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+    }
+
+
+
+    /* ================= NAVBAR & MENU ================= */
+.nav-toggle-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px; /* sebelumnya right: 20px */
+  z-index: 100;
+  width: 44px;
+  height: 44px;
+  background: rgba(12, 12, 14, 0.85);
+  border: 1px solid #27272a;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: all 0.2s ease;
+}
+
+    .nav-toggle-btn:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .nav-toggle-btn span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #ffffff;
+      transition: all 0.3s ease;
+    }
+
+    .nav-toggle-btn:hover span {
+      background: #000000;
+    }
+
+    /* Transform Burger into 'X' when open */
+    .nav-toggle-btn.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .nav-toggle-btn.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .nav-toggle-btn.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .nav-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .nav-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: -280px; /* sebelumnya right: -280px */
+  width: 260px;
+  height: 100%;
+  background: rgba(10, 10, 12, 0.95);
+  border-right: 1px solid #27272a; /* sebelumnya border-left */
+  z-index: 95;
+  padding: 80px 24px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1); /* sebelumnya transition: right */
+}
+
+.side-menu.active {
+  left: 0; /* sebelumnya right: 0 */
+}
+
+    .menu-heading {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #71717a;
+      text-transform: uppercase;
+      font-family: 'Chakra Petch', sans-serif;
+      margin-bottom: 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(18, 18, 22, 0.7);
+      border: 1px solid #27272a;
+      color: #ffffff;
+      text-decoration: none;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover, .nav-link.current {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateX(-4px);
+    }
+
+    .nav-link i {
+      font-size: 13px;
+      margin-right: 8px;
+    }
+
+    /* ================= CONTENT STYLES ================= */
+    .wrapper {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-container {
+      position: relative;
+      width: 100%;
+      max-width: 480px; 
+      margin-bottom: 10px;
+    }
+
+    .logo-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.25));
+    }
+
+    .tagline {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #71717a;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .links-grid {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      background: rgba(12, 12, 14, 0.85);
+      border: 1px solid #27272a;
+      color: #ffffff;
+      text-decoration: none;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-left i {
+      font-size: 15px;
+      color: #a1a1aa;
+      transition: color 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn:hover .btn-left i {
+      color: #000000;
+    }
+
+    .btn .arrow {
+      font-size: 11px;
+      opacity: 0.4;
+    }
+
+    .btn:hover .arrow {
+      opacity: 1;
+    }
+
+    .extra-info {
+      width: 100%;
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      position: relative;
+    }
+
+    .discord-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    .discord-box {
+      width: 100%;
+      padding: 13px;
+      background: rgba(12, 12, 14, 0.65);
+      border: 1px solid #27272a;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #a1a1aa;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .discord-box:hover {
+      border-color: #ffffff;
+      background: rgba(24, 24, 28, 0.85);
+    }
+
+    .discord-box strong {
+      color: #ffffff;
+      font-family: 'Chakra Petch', sans-serif;
+      text-transform: lowercase;
+    }
+
+    .copy-tooltip {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      transform: translateX(-50%) translateY(5px);
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+      z-index: 20;
+    }
+
+    .copy-tooltip.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .mail-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      background: rgba(12, 12, 14, 0.65);
+      border: 1px solid #27272a;
+      color: #a1a1aa;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      backdrop-filter: blur(10px);
+    }
+
+    .mail-box:hover {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .footer {
+      margin-top: 32px;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #3f3f46;
+      text-transform: uppercase;
+      font-family: 'Quantico', sans-serif;
+    }
+	
+	/* Submenu / Accordion Learn */
+.nav-dropdown {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.nav-dropdown-btn {
+  cursor: pointer;
+}
+
+.nav-dropdown-btn .arrow-icon {
+  font-size: 9px;
+  transition: transform 0.25s ease;
+}
+
+.nav-dropdown.open .nav-dropdown-btn .arrow-icon {
+  transform: rotate(90deg);
+}
+
+.submenu {
+  max-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 12px;
+  transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.2s ease;
+}
+
+.nav-dropdown.open .submenu {
+  max-height: 250px;
+  margin-top: 8px;
+}
+
+.sub-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: rgba(24, 24, 28, 0.6);
+  border: 1px solid #1f1f23;
+  color: #a1a1aa;
+  text-decoration: none;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+  transition: all 0.2s ease;
+}
+
+.sub-link:hover {
+  background: #27272a;
+  color: #ffffff;
+  border-color: #52525b;
+  transform: translateX(3px);
+}
+
+.sub-link.all-modules {
+  border-style: dashed;
+  color: #e4e4e7;
+}
+
+.sub-link.all-modules:hover {
+  background: #ffffff;
+  color: #000000;
+  border-style: solid;
+}
+  </style>
+</head>
+<body>
+
+  <canvas id="contourCanvas"></canvas>
+
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Hamburger Button -->
+  <button class="nav-toggle-btn" id="navToggle" aria-label="Toggle Navigation">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <!-- Background Overlay -->
+  <div class="nav-overlay" id="navOverlay"></div>
+
+<!-- Side Navigation -->
+  <nav class="side-menu" id="sideMenu">
+    <div class="menu-heading">// NAVIGATION</div>
+    
+    <a href="./index.html" class="nav-link current">
+      <span><i class="fa-solid fa-house"></i> HOME</span>
+      <span>►</span>
+    </a>
+
+    <!-- Dropdown Learn -->
+    <div class="nav-dropdown" id="learnDropdown">
+      <div class="nav-link nav-dropdown-btn" id="learnToggle">
+        <span><i class="fa-solid fa-book-open"></i> LEARN</span>
+        <span class="arrow-icon">►</span>
+      </div>
+      
+      <div class="submenu">
+        <a href="./learn/bunpou.html" class="sub-link">
+          <span>↳ Bunpou N3</span>
+        </a>
+        <a href="./learn/kaiwa-deck.html" class="sub-link">
+          <span>↳ Kawia Deck</span>
+        </a>
+        <a href="./learn/yoichiya-training-app.html" class="sub-link">
+          <span>↳ Yoichiya Training App</span>
+        </a>
+        <a href="./learn/index.html" class="sub-link all-modules">
+          <span>[+] Show All Modules</span>
+        </a>
+      </div>
+    </div>
+
+    <a href="tools/index.html" class="nav-link">
+      <span><i class="fa-solid fa-screwdriver-wrench"></i> TOOLS</span>
+      <span>►</span>
+    </a>
+  </nav>
+
+  <div class="wrapper">
+    <div class="logo-container">
+      <svg class="logo-svg" viewBox="0 0 950 160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <style>
+            .logo-text-base { 
+              font-family: 'Chakra Petch', sans-serif; 
+              font-weight: 900; 
+              font-style: italic; 
+              font-size: 105px; 
+              letter-spacing: 2px;
+              text-transform: uppercase;
+            }
+            .bg-stroke { fill: none; stroke: #27272a; stroke-width: 6; stroke-linejoin: round; }
+            .main-fill { fill: #ffffff; }
+            .inner-stroke { fill: none; stroke: #000000; stroke-width: 2; }
+          </style>
+        </defs>
+
+        <text x="475" y="125" text-anchor="middle" class="logo-text-base bg-stroke">DIMSEMPAI</text>
+        <text x="475" y="120" text-anchor="middle" class="logo-text-base main-fill">DIMSEMPAI</text>
+        <text x="475" y="120" text-anchor="middle" class="logo-text-base inner-stroke">DIMSEMPAI</text>
+      </svg>
+    </div>
+
+    <div class="tagline">mas-mas konvensional pada umumnya</div>
+
+    <div class="links-grid">
+      <a href="https://facebook.com/dimsempai" target="_blank" rel="noopener noreferrer" class="btn">
+        <div class="btn-left">
+          <i class="fa-brands fa-facebook-f"></i>
+          <span>Facebook (Most Active)</span>
+        </div>
+        <span class="arrow">►</span>
+      </a>
+
+      <a href="https://instagram.com/realdimsempai" target="_blank" rel="noopener noreferrer" class="btn">
+        <div class="btn-left">
+          <i class="fa-brands fa-instagram"></i>
+          <span>Instagram</span>
+        </div>
+        <span class="arrow">►</span>
+      </a>
+
+      <a href="https://x.com/dimsempai_" target="_blank" rel="noopener noreferrer" class="btn">
+        <div class="btn-left">
+          <i class="fa-brands fa-x-twitter"></i>
+          <span>Twitter / X</span>
+        </div>
+        <span class="arrow">►</span>
+      </a>
+
+      <a href="https://youtube.com/@dimsempai" target="_blank" rel="noopener noreferrer" class="btn">
+        <div class="btn-left">
+          <i class="fa-brands fa-youtube"></i>
+          <span>YouTube</span>
+        </div>
+        <span class="arrow">►</span>
+      </a>
+
+      <a href="https://twitch.tv/dimsempai" target="_blank" rel="noopener noreferrer" class="btn">
+        <div class="btn-left">
+          <i class="fa-brands fa-twitch"></i>
+          <span>Twitch</span>
+        </div>
+        <span class="arrow">►</span>
+      </a>
+    </div>
+
+    <div class="extra-info">
+      <div class="discord-wrapper">
+        <div class="discord-box" id="discordBtn" title="Click to copy Discord Tag">
+          DISCORD: <strong>@dimsempai</strong>
+        </div>
+        <div class="copy-tooltip" id="copyTooltip">COPIED!</div>
+      </div>
+
+      <a href="mailto:halo@dimsempai.my.id" class="mail-box" title="Send Email">
+        <i class="fa-regular fa-envelope"></i>
+      </a>
+    </div>
+
+    <div class="footer">
+      DIMSEMPAI.MY.ID // ALL RIGHTS RESERVED
+    </div>
+  </div>
+
+  <script>
+	// Learn Accordion Toggle
+    const learnDropdown = document.getElementById('learnDropdown');
+    const learnToggle = document.getElementById('learnToggle');
+
+    learnToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      learnDropdown.classList.toggle('open');
+    });
+	
+    // Navigation Drawer Logic
+    const navToggle = document.getElementById('navToggle');
+    const sideMenu = document.getElementById('sideMenu');
+    const navOverlay = document.getElementById('navOverlay');
+
+    function toggleMenu() {
+      navToggle.classList.toggle('active');
+      sideMenu.classList.toggle('active');
+      navOverlay.classList.toggle('active');
+    }
+
+    navToggle.addEventListener('click', toggleMenu);
+    navOverlay.addEventListener('click', toggleMenu);
+
+    // Cursor Glow
+    const glow = document.getElementById('cursorGlow');
+    const interactiveElements = document.querySelectorAll('a, .btn, .discord-box, .nav-toggle-btn');
+
+    window.addEventListener('mousemove', (e) => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    interactiveElements.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    // Discord Copy Action
+    const discordBtn = document.getElementById('discordBtn');
+    const tooltip = document.getElementById('copyTooltip');
+
+    discordBtn.addEventListener('click', () => {
+      const username = 'dimsempai';
+      
+      const triggerTooltip = () => {
+        tooltip.classList.add('show');
+        setTimeout(() => tooltip.classList.remove('show'), 1500);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(username).then(triggerTooltip).catch(() => fallbackCopy(username, triggerTooltip));
+      } else {
+        fallbackCopy(username, triggerTooltip);
+      }
+    });
+
+    function fallbackCopy(text, callback) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        callback();
+      } catch (err) {}
+      document.body.removeChild(textArea);
+    }
+
+    // Canvas Contour Animation
+    const canvas = document.getElementById('contourCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    let step = 0;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawDots() {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      const gap = 24;
+      const dotSize = 3; 
+
+      for (let x = 0; x < width; x += gap) {
+        for (let y = 0; y < height; y += gap) {
+          ctx.beginPath();
+          ctx.arc(x, y, dotSize / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      drawDots();
+
+      const linesCount = 18;
+      ctx.lineWidth = 1.8;
+
+      for (let i = 0; i < linesCount; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.05 + (i / linesCount) * 0.12})`;
+
+        for (let x = 0; x <= width; x += 15) {
+          const y = (height / 2) +
+            Math.sin(x * 0.003 + step + (i * 0.2)) * 85 +
+            Math.cos(x * 0.008 - step * 0.5 + (i * 0.1)) * 55 +
+            (i - linesCount / 2) * 24;
+
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      step += 0.008;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

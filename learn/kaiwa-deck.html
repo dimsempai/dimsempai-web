@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAIWA TOPIC DECK // DIMSEMPAI</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700;1,900&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #e5e5e5;
+      font-family: 'Quantico', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 70px 16px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #contourCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+
+    body.hovering .cursor-glow {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+    }
+
+    /* Top Back Button */
+    .back-btn-top {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(14, 14, 18, 0.85);
+      border: 1px solid #27272a;
+      color: #e4e4e7;
+      padding: 8px 16px;
+      font-size: 11px;
+      font-family: 'Chakra Petch', monospace;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn-top:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header-section {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #a1a1aa;
+      border: 1px solid #27272a;
+      padding: 4px 14px;
+      margin-bottom: 10px;
+      background: rgba(12, 12, 14, 0.85);
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    }
+
+    .header-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    /* 3D Flip Card Scene */
+    .card-scene {
+      width: 100%;
+      height: 330px;
+      perspective: 1000px;
+      margin-bottom: 24px;
+    }
+
+    .card-object {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-object.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      background: rgba(12, 12, 16, 0.9);
+      border: 1px solid #27272a;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    /* Front Face (Cover) */
+    .card-front {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      cursor: pointer;
+      border: 1px dashed #3f3f46;
+    }
+
+    .card-front:hover {
+      border-color: #ffffff;
+      background: rgba(18, 18, 24, 0.95);
+    }
+
+    .deck-icon {
+      font-size: 42px;
+      color: #71717a;
+      transition: all 0.2s ease;
+    }
+
+    .card-front:hover .deck-icon {
+      color: #ffffff;
+      transform: scale(1.1);
+    }
+
+    .deck-prompt {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #a1a1aa;
+    }
+
+    /* Back Face (Topic Details) */
+    .card-back {
+      transform: rotateY(180deg);
+      border-color: #ffffff;
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
+    }
+
+    .topic-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #27272a;
+      padding-bottom: 10px;
+    }
+
+    .topic-badge {
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      padding: 2px 8px;
+    }
+
+    .topic-id {
+      font-size: 10px;
+      color: #71717a;
+      letter-spacing: 1px;
+    }
+
+    .topic-main {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .topic-jp {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .topic-romaji {
+      font-size: 12px;
+      color: #a1a1aa;
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    .topic-id-trans {
+      font-size: 12px;
+      color: #71717a;
+    }
+
+    .aizuchi-panel {
+      background: rgba(20, 20, 26, 0.8);
+      border-left: 2px solid #ffffff;
+      padding: 8px 12px;
+      font-size: 11px;
+      color: #a1a1aa;
+      line-height: 1.5;
+    }
+
+    .aizuchi-label {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    /* Action Control Button */
+    .draw-btn {
+      width: 100%;
+      background: rgba(24, 24, 28, 0.9);
+      border: 1px solid #3f3f46;
+      color: #ffffff;
+      padding: 14px 20px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .draw-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(255, 255, 255, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="contourCanvas"></canvas>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Back to Tools Vault -->
+  <a href="./index.html" class="back-btn-top">◄ LEARN VAULT</a>
+
+  <div class="container">
+    <div class="header-section">
+      <div class="header-badge">// ICEBREAKER DECK</div>
+      <h1 class="header-title">TOPIC DECK</h1>
+    </div>
+
+    <!-- 3D Card Scene -->
+    <div class="card-scene">
+      <div class="card-object" id="cardObject">
+        
+        <!-- Front Cover -->
+        <div class="card-face card-front" id="cardFront">
+          <i class="fa-solid fa-layer-group deck-icon"></i>
+          <div>
+            <div class="deck-prompt">[ CLICK TO DRAW PROMPT ]</div>
+            <div style="font-size: 10px; color: #52525b; margin-top: 4px;">TARIK KARTU UNTUK MEMBUKA TOPIK</div>
+          </div>
+        </div>
+
+        <!-- Back Details -->
+        <div class="card-face card-back">
+          <div class="topic-meta">
+            <span class="topic-badge" id="topicCategory">DAILY LIFE</span>
+            <span class="topic-id" id="topicId">#01</span>
+          </div>
+
+          <div class="topic-main">
+            <div class="topic-jp" id="topicJp">休みの日はいつも何をしていますか？</div>
+            <div class="topic-romaji" id="topicRomaji">Yasumi no hi wa itsumo nani o shite imasu ka?</div>
+            <div class="topic-id-trans" id="topicIdTrans">Kalau lagi hari libur, biasanya kamu ngapain aja?</div>
+          </div>
+
+          <div class="aizuchi-panel">
+            <div class="aizuchi-label">AIZUCHI / FOLLOW-UP CUE:</div>
+            <div id="topicCue">「へえ、例えば最近ハマっていることは？」(Pancing contoh kegiatan terbaru).</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Draw Button -->
+    <button class="draw-btn" id="drawBtn">
+      <i class="fa-solid fa-shuffle"></i>
+      <span>DRAW NEXT CARD</span>
+    </button>
+  </div>
+
+  <script>
+// Bank Data Topik Percakapan (30 Kartu Siap Pakai)
+    const topics = [
+      // --- HOBBY, ANIME & GAME ---
+      {
+        category: "HOBBY & GAMING",
+        jp: "最近、一番時間を忘れて熱中しているゲームは何ですか？",
+        romaji: "Saikin, ichiban jikan o wasurete necchuu shite iru geemu wa nan desu ka?",
+        id: "Akhir-akhir ini, game apa yang paling bikin kamu lupa waktu pas main?",
+        cue: "「ソロで遊ぶ派ですか？それとも友達とオンラインで？」(Tanya main solo atau mabar)."
+      },
+      {
+        category: "ANIME & MANGA",
+        jp: "今まで観たアニメの中で、一番泣いた作品は何ですか？",
+        romaji: "Ima made mita anime no naka de, ichiban naita sakuhin wa nan desu ka?",
+        id: "Dari semua anime yang pernah kamu tonton, mana yang paling bikin nangis/terharu?",
+        cue: "「どのシーンが一番心に残っていますか？」(Pancing adegan paling berkesannya)."
+      },
+      {
+        category: "MUSIC & AUDIO",
+        jp: "テンションを上げたい時、必ず聴くお気に入りの曲は何ですか？",
+        romaji: "Tenshon o agetai toki, kanarazu kiku o-ki ni iri no kyoku wa nan desu ka?",
+        id: "Lagu andalan apa yang wajib kamu putar pas pengen naikin semangat/mood?",
+        cue: "「邦楽が好きですか？それとも洋楽派？」(Tanya selera musik lokal atau barat/J-Pop)."
+      },
+      {
+        category: "CREATIVE & SKILL",
+        jp: "新しく挑戦してみたいスキルや趣味はありますか？",
+        romaji: "Atarashiku chousen shite mitai sukiru ya shuumi wa arimasu ka?",
+        id: "Ada keahlian atau hobi baru yang lagi pengen banget kamu coba pelajari?",
+        cue: "「どうしてそれに興味を持ったんですか？」(Gali rasa penasarannya)."
+      },
+
+      // --- FOOD & DRINK CULTURE ---
+      {
+        category: "FOOD & DRINK",
+        jp: "疲れた時に無性に食べたくなる『ご褒美ごはん』は何ですか？",
+        romaji: "Tsukareta toki ni mushou ni tabetaku naru 'gohoubi gohan' wa nan desu ka?",
+        id: "Makanan 'self-reward' apa yang paling pengen kamu santap saat lagi capek banget?",
+        cue: "「甘いもの派ですか？それともがっつりお肉系？」(Tanya tipe manis atau makanan berat/daging)."
+      },
+      {
+        category: "COFFEE & CAFE",
+        jp: "コーヒー派ですか？それとも紅茶派ですか？毎日のこだわりはありますか？",
+        romaji: "Koohii-ha desu ka? Soretomo koucha-ha desu ka? Mainichi no kodawari wa arimasu ka?",
+        id: "Kamu tim kopi atau teh? Ada racikan atau kebiasaan khusus tiap harinya?",
+        cue: "「ブラックで飲みますか？それともミルクや砂糖を入れますか？」(Tanya minum pahit atau manis)."
+      },
+      {
+        category: "FOOD ADVENTURE",
+        jp: "今まで食べた中で『これは珍しい！』と思った料理は何ですか？",
+        romaji: "Ima made tabeta naka de 'kore wa mezurashii!' to omotta ryouri wa nan desu ka?",
+        id: "Makanan paling unik atau aneh yang pernah kamu coba apa?",
+        cue: "「もう一回食べたいと思いますか？」(Tanya mau coba lagi atau kapok)."
+      },
+      {
+        category: "MIDNIGHT SNACK",
+        jp: "深夜にお腹が空いた時、一番誘惑に負けそうになる夜食は何ですか？",
+        romaji: "Shin'ya ni onaka ga suita toki, ichiban yuuwaku ni makesou ni naru yashoku wa nan desu ka?",
+        id: "Camilan tengah malam apa yang paling susah kamu tolak pas lapar melanda?",
+        cue: "「夜中に食べるラーメンって、なんであんなに美味しいんでしょうね。」(Ajak sepakat soal ramen malam)."
+      },
+
+      // --- DAILY LIFE & ROUTINE ---
+      {
+        category: "DAILY HABIT",
+        jp: "休みの日はいつも何をして過ごしていますか？",
+        romaji: "Yasumi no hi wa itsumo nani o shite sugoshite imasu ka?",
+        id: "Kalau lagi hari libur, biasanya menghabiskan waktu dengan ngapain?",
+        cue: "「インドア派ですか、それともアウトドア派ですか？」(Tanya tipe rumahan atau suka keluyuran)."
+      },
+      {
+        category: "LIFESTYLE",
+        jp: "朝型ですか？それとも夜型ですか？",
+        romaji: "Asagata desu ka? Soretomo yorugata desu ka?",
+        id: "Kamu tipe orang yang bangun pagi (morning person) atau kalong malam?",
+        cue: "「夜は何時くらいに一番集中できますか？」(Tanya jam paling produktif di malam hari)."
+      },
+      {
+        category: "STRESS RELIEF",
+        jp: "ストレスが溜まった時、一番スッキリする発散方法は何ですか？",
+        romaji: "Sutoresu ga tamatta toki, ichiban sukkiri suru hassan houhou wa nan desu ka?",
+        id: "Cara paling ampuh buat buang stres dan balikin mood versi kamu apa?",
+        cue: "「一人で静かに過ごす派ですか？それとも誰かと話す派？」(Tanya butuh me-time atau curhat)."
+      },
+      {
+        category: "SHOPPING",
+        jp: "最近買って『これは本当に買ってよかった！』と思ったアイテムは何ですか？",
+        romaji: "Saikin katte 'kore wa hontou ni katte yokatta!' to omotta aitemu wa nan desu ka?",
+        id: "Barang belanjaan terbaru apa yang menurutmu paling *worth it* dan berguna?",
+        cue: "「毎日使っていますか？」(Tanya frekuensi pakainya)."
+      },
+
+      // --- TRAVEL & PLACES ---
+      {
+        category: "TRAVEL",
+        jp: "今まで行った場所で、一番景色が綺麗だったのはどこですか？",
+        romaji: "Ima made itta basho de, ichiban keshiki ga kirei datta no wa doko desu ka?",
+        id: "Dari semua tempat yang pernah didatangi, mana yang pemandangannya paling cakep?",
+        cue: "「海と山、どっちの景色が好きですか？」(Bandingkan suka pemandangan laut atau gunung)."
+      },
+      {
+        category: "JAPAN TRIP",
+        jp: "もし日本に行ったら、一番最初に行ってみたい街や観光地はどこですか？",
+        romaji: "Moshi nihon ni ittara, ichiban saisho ni itte mitai machi ya kankouchi wa doko desu ka?",
+        id: "Kalau ke Jepang, kota atau tempat wisata pertama yang pengen banget dikunjungi mana?",
+        cue: "「東京のような大都会と、京都のような歴史ある街、どっち派ですか？」(Bandingkan kota modern vs tradisional)."
+      },
+      {
+        category: "TRAVEL STYLE",
+        jp: "旅行に行く時、細かく計画を立てるタイプですか？それとも行き当たりばったり？",
+        romaji: "Ryokou ni iku toki, komakaku keikaku o tateru taipu desu ka? Soretomo ikiatari battari?",
+        id: "Pas traveling, kamu tipe yang bikin itinerary detail atau tipe spontan ngalir aja?",
+        cue: "「予定外のハプニングも楽しめるタイプですか？」(Tanya respon kalau kena kejadian tak terduga)."
+      },
+
+      // --- WORK, STUDY & GOALS ---
+      {
+        category: "LANGUAGE LEARNING",
+        jp: "日本語を勉強していて、一番面白いと感じる瞬間はいつですか？",
+        romaji: "Nihongo o benkyou shite ite, ichiban omoshiroi to kanjiru shunkan wa itsu desu ka?",
+        id: "Momen apa yang paling bikin kamu ngerasa belajar bahasa Jepang itu seru?",
+        cue: "「アニメのセリフが字幕なしで分かった時とか、嬉しいですよね！」(Beri relate momen paham tanpa teks)."
+      },
+      {
+        category: "WORK & STUDY",
+        jp: "勉強や作業をする時、音楽を聴きながらする派ですか？無音派ですか？",
+        romaji: "Benkyou ya sagyou o suru toki, ongaku o kikinagara suru ha desu ka? Muon ha desu ka?",
+        id: "Kalau lagi belajar atau ngerjain tugas, kamu tim dengerin musik atau butuh hening total?",
+        cue: "「どんなジャンルのBGMが一番集中できますか？」(Tanya genre musik buat fokus)."
+      },
+      {
+        category: "CAREER & DREAM",
+        jp: "子供の頃、将来は何になりたかったですか？",
+        romaji: "Kodomo no koro, shourai wa nani ni naritakatta desu ka?",
+        id: "Dulu pas masih kecil, cita-cita kamu pengen jadi apa?",
+        cue: "「今のお仕事や興味と何か繋がりはありますか？」(Hubungkan dengan kondisi sekarang)."
+      },
+
+      // --- HYPOTHETICAL & ICEBREAKERS (FUN) ---
+      {
+        category: "HYPOTHETICAL",
+        jp: "もし一つだけ超能力が手に入るとしたら、どんな能力が欲しいですか？",
+        romaji: "Moshi hitotsu dake chounouryoku ga te ni hairu to shitara, donna nouryoku ga hoshii desu ka?",
+        id: "Seandainya bisa punya satu kekuatan super, kekuatan apa yang kamu pilih?",
+        cue: "「瞬間移動と時間停止、選ぶならどっちですか？」(Lempar pilihan teleport vs time-stop)."
+      },
+      {
+        category: "TIME TRAVEL",
+        jp: "タイムマシンがあったら、過去と未来、どっちに行ってみたいですか？",
+        romaji: "Taimu mashin ga attara, kako to mirai, docchi ni itte mitai desu ka?",
+        id: "Kalau ada mesin waktu, kamu lebih milih pergi ke masa lalu atau masa depan?",
+        cue: "「過去に行ってやり直したいこととかありますか？」(Pancing hal di masa lalu)."
+      },
+      {
+        category: "ISLAND SURVIVAL",
+        jp: "無人島に一つだけ持っていけるとしたら、何を持っていきますか？",
+        romaji: "Mujintou ni hitotsu dake motte ikeru to shitara, nani o motte ikimasu ka?",
+        id: "Kalau terdampar di pulau tak berpenghuni dan cuma boleh bawa 1 barang, bawa apa?",
+        cue: "「サバイバルナイフ派ですか？それともスマホ？」(Bercandain pilihan realistis vs absurd)."
+      },
+      {
+        category: "SUPERPOWER LOTTERY",
+        jp: "宝くじで3億円当たったら、翌日何を買いますか？仕事は続けますか？",
+        romaji: "Takarakuji de san-okuen atattara, yokujitsu nani o kaimasu ka? Shigoto wa tsuzukemasu ka?",
+        id: "Kalau menang lotre miliaran besok, barang pertama apa yang dibeli? Masih mau kerja?",
+        cue: "「誰にも言わずに秘密にしますか？」(Tanya bakal dirahasiain atau heboh)."
+      },
+
+      // --- DEEP TALK & PERSONALITY ---
+      {
+        category: "PERSONALITY",
+        jp: "友達から『あなたってこういう性格だよね』とよく言われる特徴は何ですか？",
+        romaji: "Tomodachi kara 'anata tte kou iu seikaku da yo ne' to yoku iwareru tokuchou wa nan desu ka?",
+        id: "Karakter atau sifat kamu yang paling sering dibilang/dikomentari sama teman apa?",
+        cue: "「自分でもその通りだと思いますか？」(Tanya apakah setuju dengan label teman)."
+      },
+      {
+        category: "VALUES & LIFE",
+        jp: "人生でこれだけは大切にしたいと思っている『モットー』はありますか？",
+        romaji: "Jinsei de kore dake wa taisetsu ni shitai to omotte iru 'mottoo' wa arimasu ka?",
+        id: "Ada prinsip atau moto hidup yang selalu kamu pegang teguh sampai sekarang?",
+        cue: "「そのモットーを持つきっかけになった出来事はありますか？」(Tanya momen asal-usul prinsip itu)."
+      },
+      {
+        category: "MEMORIES",
+        jp: "学生時代の忘れられない面白い失敗エピソードはありますか？",
+        romaji: "Gakusei jidai no wasurerarenai omoshiroi shippai episoodo wa arimasu ka?",
+        id: "Ada pengalaman konyol atau kegagalan lucu pas jaman sekolah yang gak bisa dilupakan?",
+        cue: "「今思い出しても笑っちゃいますか？」(Tertawakan momen lucunya bersama)."
+      },
+      {
+        category: "COMFORT ZONE",
+        jp: "家の中で一番落ち着くお気に入りの場所はどこですか？",
+        romaji: "Ie no naka de ichiban ochitsuku o-ki ni iri no basho wa doko desu ka?",
+        id: "Sudut atau spot mana di rumah yang paling bikin kamu ngerasa nyaman dan tenang?",
+        cue: "「そこで何をしている時間が一番幸せですか？」(Tanya kegiatan santai di spot tersebut)."
+      },
+
+      // --- SEASONS & PREFERENCES ---
+      {
+        category: "SEASONS & WEATHER",
+        jp: "春、夏、秋、冬の中で、どの季節が一番好きですか？理由は？",
+        romaji: "Haru, natsu, aki, fuyu no naka de, dono kisetsu ga ichiban suki desu ka? Riyuu wa?",
+        id: "Dari empat musim, kamu paling suka musim apa? Alasannya kenapa?",
+        cue: "「寒い季節と暑い季節、耐えられるのはどっち？」(Tanya ketahanan suhu dingin vs panas)."
+      },
+      {
+        category: "PETS & ANIMALS",
+        jp: "犬派ですか？猫派ですか？それとも他の動物が好きですか？",
+        romaji: "Inu-ha desu ka? Neko-ha desu ka? Soretomo hoka no doubutsu ga suki desu ka?",
+        id: "Kamu tim anjing atau tim kucing? Atau malah suka peliharaan lain?",
+        cue: "「ペットを飼った経験はありますか？」(Tanya pengalaman melihara hewan)."
+      },
+      {
+        category: "ENTERTAINMENT",
+        jp: "映画館で観るのと、家で配信サービスで観るの、どっちが好きですか？",
+        romaji: "Eigakan de miru no to, ie de haishin saabisu de miru no, docchi ga suki desu ka?",
+        id: "Lebih suka nonton film langsung di bioskop atau santai nonton streaming di kamar?",
+        cue: "「映画館に行ったらポップコーンは絶対買う派ですか？」(Tanya ritual beli popcorn)."
+      },
+      {
+        category: "FUTURE GOAL",
+        jp: "今年中に絶対に達成したい小さな目標は何ですか？",
+        romaji: "Kotoshijuu ni zettai ni tassei shitai chiisana mokuhyou wa nan desu ka?",
+        id: "Target kecil apa yang pengen banget berhasil kamu capai sebelum tahun ini kelar?",
+        cue: "「そのために今準備していることはありますか？」(Beri dorongan semangat buat langkahnya)."
+      }
+    ];
+
+    let lastIndex = -1;
+    const cardObject = document.getElementById('cardObject');
+    const cardFront = document.getElementById('cardFront');
+    const drawBtn = document.getElementById('drawBtn');
+
+    const topicCategory = document.getElementById('topicCategory');
+    const topicId = document.getElementById('topicId');
+    const topicJp = document.getElementById('topicJp');
+    const topicRomaji = document.getElementById('topicRomaji');
+    const topicIdTrans = document.getElementById('topicIdTrans');
+    const topicCue = document.getElementById('topicCue');
+
+    function drawCard() {
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * topics.length);
+      } while (randomIndex === lastIndex && topics.length > 1);
+
+      lastIndex = randomIndex;
+      const t = topics[randomIndex];
+
+      if (cardObject.classList.contains('is-flipped')) {
+        // Balik dulu sebentar baru update konten
+        cardObject.classList.remove('is-flipped');
+        setTimeout(() => {
+          updateCardContent(t, randomIndex + 1);
+          cardObject.classList.add('is-flipped');
+        }, 300);
+      } else {
+        updateCardContent(t, randomIndex + 1);
+        cardObject.classList.add('is-flipped');
+      }
+    }
+
+    function updateCardContent(t, id) {
+      topicCategory.innerText = t.category;
+      topicId.innerText = `#${String(id).padStart(2, '0')}`;
+      topicJp.innerText = t.jp;
+      topicRomaji.innerText = t.romaji;
+      topicIdTrans.innerText = t.id;
+      topicCue.innerText = t.cue;
+    }
+
+    cardFront.addEventListener('click', drawCard);
+    drawBtn.addEventListener('click', drawCard);
+
+    // Cursor Glow
+    const glow = document.getElementById('cursorGlow');
+    window.addEventListener('mousemove', (e) => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    const interactiveElements = document.querySelectorAll('a, button, .card-front');
+    interactiveElements.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    // Contour Canvas Animation
+    const canvas = document.getElementById('contourCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, step = 0;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      for (let x = 0; x < width; x += 24) {
+        for (let y = 0; y < height; y += 24) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < 14; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.04 + (i / 14) * 0.1})`;
+        ctx.lineWidth = 1.5;
+
+        for (let x = 0; x <= width; x += 15) {
+          const y = (height / 2) +
+            Math.sin(x * 0.003 + step + (i * 0.2)) * 70 +
+            (i - 7) * 22;
+
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      step += 0.008;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>

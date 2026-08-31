@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yoichiya Training Academy</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d0d12;color:#e8e8f0;min-height:100vh}
+.app-header{background:rgba(20,20,30,0.97);border-bottom:1px solid rgba(255,165,0,0.2);padding:14px 20px;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.logo-area{display:flex;flex-direction:column}
+.logo-sub{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#f4a800;font-weight:600}
+.logo-main{font-size:20px;font-weight:800;background:linear-gradient(90deg,#f4a800,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.xp-area{display:flex;align-items:center;gap:10px}
+.xp-track{width:130px;height:7px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,#4CAF50,#8BC34A);border-radius:4px;transition:width .5s}
+.xp-txt{font-size:12px;color:#aaa;white-space:nowrap}
+.badge-toast{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(244,168,0,0.2);color:#f4a800;border:1px solid rgba(244,168,0,0.3);display:none}
+
+nav{background:rgba(15,15,22,0.95);border-bottom:1px solid rgba(255,255,255,0.06);padding:0 20px;position:sticky;top:62px;z-index:99}
+.nav-inner{max-width:960px;margin:0 auto;display:flex;gap:0}
+.nav-btn{padding:12px 18px;background:transparent;border:none;color:#666;cursor:pointer;font-size:13px;font-weight:600;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.nav-btn:hover{color:#ccc}
+.nav-btn.active{color:#f4a800;border-bottom-color:#f4a800}
+
+.main{max-width:960px;margin:0 auto;padding:24px 20px}
+
+.page{display:none}.page.on{display:block}
+.page-title{font-size:20px;font-weight:700;margin-bottom:4px}
+.page-sub{font-size:13px;color:#888;margin-bottom:20px}
+
+/* MENU */
+.search-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.search-bar input{flex:1;min-width:150px;padding:9px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#e8e8f0;font-size:13px;outline:none}
+.search-bar input:focus{border-color:rgba(244,168,0,0.4)}
+.f-btn{padding:7px 13px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#888;cursor:pointer;font-size:12px;font-weight:600;transition:all .15s}
+.f-btn:hover{background:rgba(255,255,255,0.08);color:#ccc}
+.f-btn.on{background:rgba(244,168,0,0.12);border-color:rgba(244,168,0,0.4);color:#f4a800}
+
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.menu-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;cursor:pointer;transition:all .2s;position:relative}
+.menu-card:hover{border-color:rgba(244,168,0,0.3);background:rgba(255,255,255,0.06)}
+.menu-card.sel{border:1.5px solid rgba(244,168,0,0.6);background:rgba(244,168,0,0.04)}
+.card-cat{font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,0.07);color:#888;display:inline-block;margin-bottom:8px}
+.card-pop{font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(244,168,0,0.15);color:#f4a800;display:inline-block;margin-bottom:8px;margin-left:4px}
+.card-name{font-size:14px;font-weight:700;color:#e8e8f0;margin-bottom:2px;line-height:1.3}
+.card-romaji{font-size:11px;color:#888;margin-bottom:6px}
+.card-indo{font-size:12px;color:#ccc;margin-bottom:10px}
+.taste-tag{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(100,149,237,0.15);color:#8ab4f8;display:inline-block;margin:1px}
+.card-price{font-size:12px;font-weight:700;color:#f4a800;margin-top:8px}
+
+.detail{background:rgba(255,255,255,0.04);border:1px solid rgba(244,168,0,0.2);border-radius:16px;padding:22px;margin-top:16px;animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.detail-box{background:rgba(255,255,255,0.03);border-radius:10px;padding:14px}
+.det-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.det-body{font-size:13px;color:#ddd;line-height:1.6}
+.ing-item{font-size:12px;color:#ccc;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.tip-box{background:rgba(100,149,237,0.08);border:1px solid rgba(100,149,237,0.2);border-radius:10px;padding:14px}
+.tip-box .det-label{color:#8ab4f8}
+.tip-box .det-body{font-style:italic}
+.close-btn{margin-top:12px;padding:7px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#888;cursor:pointer;font-size:12px}
+.close-btn:hover{background:rgba(255,255,255,0.06);color:#ccc}
+
+/* VOCAB */
+.vocab-flip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:24px}
+.flip-wrap{height:120px;cursor:pointer;perspective:800px}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.flip-inner.flipped{transform:rotateY(180deg)}
+.flip-f,.flip-b{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:center;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04)}
+.flip-b{transform:rotateY(180deg);background:rgba(244,168,0,0.06);border-color:rgba(244,168,0,0.2)}
+.flip-jp{font-size:15px;font-weight:700;color:#e8e8f0;margin-bottom:4px}
+.flip-ro{font-size:11px;color:#888}
+.flip-hint{font-size:10px;color:#555;margin-top:8px}
+.flip-id{font-size:14px;font-weight:700;color:#f4a800;margin-bottom:6px}
+.flip-note{font-size:11px;color:#ccc;line-height:1.5}
+
+.vocab-table{border:1px solid rgba(255,255,255,0.07);border-radius:12px;overflow:hidden}
+.vocab-head{display:grid;grid-template-columns:1fr 1fr 2fr;padding:10px 14px;background:rgba(255,255,255,0.06);font-size:11px;color:#888;font-weight:600}
+.vocab-row{display:grid;grid-template-columns:1fr 1fr 2fr;padding:10px 14px;border-top:1px solid rgba(255,255,255,0.05);font-size:12px;transition:background .15s}
+.vocab-row:hover{background:rgba(255,255,255,0.03)}
+.vj{font-weight:600;color:#e8e8f0}
+.vi{color:#8ab4f8}
+.vn{color:#888}
+
+/* QUIZ */
+.quiz-prog-bar{height:6px;background:rgba(255,255,255,0.08);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,#8ab4f8,#4CAF50);border-radius:3px;transition:width .4s}
+.quiz-meta{font-size:12px;color:#888;margin-bottom:14px;display:flex;justify-content:space-between}
+.quiz-q-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;margin-bottom:14px}
+.quiz-q-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.quiz-q-text{font-size:15px;color:#e8e8f0;line-height:1.6}
+.quiz-opt{width:100%;text-align:left;padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:#ccc;cursor:pointer;font-size:13px;margin-bottom:8px;transition:all .15s}
+.quiz-opt:hover:not(:disabled){border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#e8e8f0}
+.quiz-opt.correct{background:rgba(76,175,80,0.15);border-color:rgba(76,175,80,0.5);color:#81C784}
+.quiz-opt.wrong{background:rgba(244,67,54,0.12);border-color:rgba(244,67,54,0.4);color:#E57373}
+.quiz-exp{background:rgba(100,149,237,0.08);border-radius:10px;padding:13px 15px;font-size:13px;color:#9ab8e8;line-height:1.6;margin-top:10px}
+.next-btn{width:100%;padding:12px;border-radius:10px;background:linear-gradient(90deg,rgba(244,168,0,0.9),rgba(255,107,53,0.9));border:none;color:#000;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;transition:opacity .15s}
+.next-btn:hover{opacity:.9}
+
+.result-center{text-align:center;padding:40px 20px}
+.result-icon{font-size:64px;margin-bottom:12px}
+.result-score{font-size:52px;font-weight:800;color:#f4a800}
+.result-msg{font-size:15px;color:#aaa;margin:10px 0 24px}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rbtn{padding:10px 22px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);color:#ccc;cursor:pointer;font-size:13px;font-weight:600}
+.rbtn:hover{background:rgba(255,255,255,0.09);color:#e8e8f0}
+.rbtn.primary{background:rgba(244,168,0,0.15);border-color:rgba(244,168,0,0.4);color:#f4a800}
+
+/* ROLEPLAY */
+.scene-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.sc-btn{padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:#888;cursor:pointer;font-size:12px;font-weight:600;transition:all .15s}
+.sc-btn:hover{background:rgba(255,255,255,0.06);color:#ccc}
+.sc-btn.on{background:rgba(244,168,0,0.12);border-color:rgba(244,168,0,0.35);color:#f4a800}
+.scene-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.scene-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:18px}
+.bubble-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.bubble{border-radius:12px;padding:12px 14px;line-height:1.6}
+.cust-bubble{background:rgba(100,149,237,0.1);border:1px solid rgba(100,149,237,0.15)}
+.staff-bubble{background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.15)}
+.bub-jp{font-size:14px;font-weight:600;color:#e8e8f0;margin-bottom:3px}
+.bub-ro{font-size:11px;color:#888;font-style:italic;margin-bottom:6px}
+.bub-id{font-size:12px;color:#ccc}
+.reveal-center{text-align:center;padding:24px 0}
+.reveal-hint{font-size:12px;color:#777;margin-bottom:12px}
+.reveal-btn{padding:10px 22px;border-radius:10px;border:1px solid rgba(76,175,80,0.3);background:rgba(76,175,80,0.1);color:#81C784;cursor:pointer;font-size:13px;font-weight:600}
+.reveal-btn:hover{background:rgba(76,175,80,0.18)}
+.tip-row{background:rgba(255,255,255,0.03);border-left:2px solid rgba(244,168,0,0.5);padding:12px 16px;border-radius:0 10px 10px 0;font-size:13px;color:#ddd}
+.tip-row b{color:#f4a800}
+
+/* TOPPING */
+.top-table{border:1px solid rgba(255,255,255,0.07);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.top-head{display:grid;grid-template-columns:1fr 1fr auto;padding:10px 14px;background:rgba(255,255,255,0.06);font-size:11px;color:#888;font-weight:600;gap:10px}
+.top-row{display:grid;grid-template-columns:1fr 1fr auto;padding:10px 14px;border-top:1px solid rgba(255,255,255,0.05);font-size:12px;align-items:center;gap:10px;transition:background .15s}
+.top-row:hover{background:rgba(255,255,255,0.03)}
+.top-jp{font-weight:600;color:#e8e8f0}
+.top-id{color:#ccc}
+.price-tag{padding:3px 10px;border-radius:8px;background:rgba(244,168,0,0.15);color:#f4a800;font-weight:600;font-size:11px;white-space:nowrap}
+.upsell{background:rgba(100,149,237,0.06);border-left:2px solid rgba(100,149,237,0.4);padding:11px 14px;border-radius:0 10px 10px 0;margin-bottom:8px;font-size:13px;color:#ddd}
+.upsell b{color:#8ab4f8}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px;text-align:center}
+.stat-num{font-size:28px;font-weight:800;color:#e8e8f0}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px}
+.badge-grid{display:flex;flex-wrap:wrap;gap:10px}
+.badge-item{padding:12px;border-radius:12px;text-align:center;min-width:130px;border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.03);opacity:.5}
+.badge-item.earned{background:rgba(244,168,0,0.1);border-color:rgba(244,168,0,0.3);opacity:1}
+.badge-icon{font-size:22px;margin-bottom:4px}
+.badge-name{font-size:12px;font-weight:600;color:#ccc}
+.badge-item.earned .badge-name{color:#f4a800}
+.badge-desc{font-size:10px;color:#777;margin-top:2px}
+.badge-prog{font-size:10px;color:#555;margin-top:4px}
+.action-btn{padding:10px 20px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#ccc;cursor:pointer;font-size:13px;font-weight:600;margin-right:8px}
+.action-btn:hover{background:rgba(255,255,255,0.08);color:#e8e8f0}
+
+.back-btn-top {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 999;
+  background: rgba(20, 20, 24, 0.85);
+  border: 1px solid #3f3f46;
+  color: #e4e4e7;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-family: monospace;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.back-btn-top:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+</style>
+</head>
+<body>
+  <!-- Tombol Back ke Learn Vault -->
+  <a href="./index.html" class="back-btn-top">◄ LEARN VAULT</a>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <span class="logo-sub">うに専門店</span>
+      <span class="logo-main">世壱屋 Training Academy</span>
+    </div>
+    <div class="xp-area">
+      <span id="badge-toast" class="badge-toast"></span>
+      <div>
+        <div class="xp-txt" id="lv-txt">Lv.1 Trainee</div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+      <span class="xp-txt" id="xp-txt">0 XP</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showPage('menu',this)">📋 Menu</button>
+    <button class="nav-btn" onclick="showPage('vocab',this)">📖 Kosakata</button>
+    <button class="nav-btn" onclick="showPage('quiz',this)">🧩 Kuis</button>
+    <button class="nav-btn" onclick="showPage('roleplay',this)">🎭 Roleplay</button>
+    <button class="nav-btn" onclick="showPage('topping',this)">🍢 Topping</button>
+    <button class="nav-btn" onclick="showPage('stats',this)">📊 Progress</button>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- MENU -->
+<div id="page-menu" class="page on">
+  <div class="page-title">Daftar Menu Yoichiya Otaru</div>
+  <div class="page-sub">Klik kartu untuk detail lengkap. Dapatkan +5 XP setiap menu yang dibuka!</div>
+  <div class="search-bar">
+    <input placeholder="Cari nama menu..." oninput="filterMenu(this.value)" id="searchInput">
+    <button class="f-btn on" onclick="setFilter('all',this)">Semua</button>
+    <button class="f-btn" onclick="setFilter('donburi',this)">Donburi</button>
+    <button class="f-btn" onclick="setFilter('teishoku',this)">Set makan</button>
+    <button class="f-btn" onclick="setFilter('popular',this)">⭐ Populer</button>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+  <div id="detailPanel" style="display:none"></div>
+</div>
+
+<!-- VOCAB -->
+<div id="page-vocab" class="page">
+  <div class="page-title">Kosakata & Istilah Penting</div>
+  <div class="page-sub">Klik kartu untuk balik dan lihat artinya. +3 XP per kartu baru yang dibalik!</div>
+  <div class="vocab-flip-grid" id="vocabGrid"></div>
+  <div class="page-title" style="font-size:15px;margin-bottom:12px;">Tabel lengkap kosakata</div>
+  <div class="vocab-table">
+    <div class="vocab-head"><span>Bahasa Jepang</span><span>Bahasa Indonesia</span><span>Penjelasan</span></div>
+    <div id="vocabTable"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="page-title">Kuis Menu</div>
+  <div class="page-sub">Uji pemahaman Anda! +20 XP setiap jawaban benar.</div>
+  <div id="quizArea"></div>
+</div>
+
+<!-- ROLEPLAY -->
+<div id="page-roleplay" class="page">
+  <div class="page-title">Simulasi Percakapan Restoran</div>
+  <div class="page-sub">Pilih skenario, coba jawab sendiri dulu, lalu lihat contoh respon profesional. +8 XP per skenario!</div>
+  <div class="scene-tabs" id="sceneTabs"></div>
+  <div id="sceneArea"></div>
+</div>
+
+<!-- TOPPING -->
+<div id="page-topping" class="page">
+  <div class="page-title">Daftar Topping</div>
+  <div class="page-sub">Kuasai topping = tingkatkan nilai pesanan pelanggan!</div>
+  <div class="top-table">
+    <div class="top-head"><span>Nama Jepang</span><span>Arti Indonesia</span><span>Harga</span></div>
+    <div id="toppingList"></div>
+  </div>
+  <div class="page-title" style="font-size:15px;margin-bottom:12px;">Tips upselling topping</div>
+  <div id="upsellTips"></div>
+</div>
+
+<!-- STATS -->
+<div id="page-stats" class="page">
+  <div class="page-title">Progress Belajar</div>
+  <div class="page-sub">Pantau kemajuan dan koleksi semua badge!</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num" id="s-xp">0</div><div class="stat-lbl">Total XP</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-lv">1</div><div class="stat-lbl">Level</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-quiz">0/8</div><div class="stat-lbl">Kuis benar</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-menu">0</div><div class="stat-lbl">Menu dibuka</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-flip">0</div><div class="stat-lbl">Kartu dibalik</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-role">0</div><div class="stat-lbl">Skenario dilihat</div></div>
+  </div>
+  <div class="page-title" style="font-size:15px;margin:18px 0 12px;">Badge koleksi</div>
+  <div class="badge-grid" id="badgeGrid"></div>
+  <div style="margin-top:20px">
+    <button class="action-btn" onclick="alert('Gunakan fitur ini untuk meminta latihan lanjutan dari Claude!')">Minta latihan lanjutan ↗</button>
+    <button class="action-btn" onclick="resetAll()">Reset progress</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+const menus=[
+  {id:1,name:"５大うに食べ比べ丼",read:"ごだいうにたべくらべどん",romaji:"Go-dai Uni Tabekurabe Don",indo:"Mangkuk 5 Jenis Bulu Babi",cat:"donburi",pop:true,price:"¥7,700",tastes:["Manis","Creamy","Gurih"],ing:["5 jenis uni pilihan Jepang","Nasi sushi atau nasi putih"],desc:"Menu nomor satu paling terkenal! Lima jenis bulu babi disajikan bersamaan — bisa membandingkan rasa tiap jenis langsung. Sangat langka ditemukan di tempat lain.",tip:"'Ini menu nomor satu kami — 5 jenis uni sekaligus dalam satu mangkuk, sangat langka di mana pun!'",serve:"Uni ditata rapi di atas nasi. Sup miso kepiting bisa di-refill gratis."},
+  {id:2,name:"うにいくら丼",read:"うにいくらどん",romaji:"Uni Ikura Don",indo:"Mangkuk Bulu Babi & Telur Salmon",cat:"donburi",pop:true,price:"白¥6,050 / 赤¥7,150",tastes:["Manis","Asin segar","Gurih"],ing:["Uni (bulu babi)","Ikura (telur salmon)","Nasi"],desc:"Kombinasi klasik paling dicintai! Uni yang creamy berpadu ikura yang meletus di mulut. Dua sensasi berbeda dalam satu suapan yang sempurna.",tip:"'Ikuranya meletus di mulut, lalu manis uni meleleh — dua sensasi sekaligus dalam satu suapan!'",serve:"Uni dan ikura menutupi seluruh permukaan nasi dengan indah."},
+  {id:3,name:"うにとろサーモン丼",read:"うにとろさーもんどん",romaji:"Uni Toro Salmon Don",indo:"Mangkuk Bulu Babi & Salmon Toro 3 Cara",cat:"donburi",pop:true,price:"白¥6,050 / 赤¥7,150",tastes:["Kaya lemak","Manis","Smoky"],ing:["Uni","Salmon toro mentah (生)","Salmon rendam saus (漬け)","Salmon bakar (炙り)","Nasi"],desc:"Salmon toro disajikan 3 cara sekaligus: mentah, rendam saus, dan dibakar. Berpadu manis uni. Lahir dari permintaan pelanggan — 3 rasa dalam satu mangkuk!",tip:"'Salmon-nya ada 3 cara masak sekaligus — pengalaman rasa yang berbeda di setiap suapan!'",serve:"Tiga versi salmon dan uni ditata berlapis di atas nasi."},
+  {id:4,name:"うにズワイ蟹丼",read:"うにずわいがにどん",romaji:"Uni Zuwaigani Don",indo:"Mangkuk Bulu Babi & Snow Crab",cat:"donburi",pop:false,price:"白¥6,050 / 赤¥7,150",tastes:["Gurih juicy","Manis laut","Lembut"],ing:["Uni","Snow crab suwir (zuwaigani)","Nasi"],desc:"Menikmati kepiting sepanjang tahun tanpa menunggu musim! Kepiting suwir mudah dimakan, cocok juga untuk anak-anak.",tip:"'Kepitingnya sudah disuwir — sangat mudah dimakan. Bisa tambah king crab untuk tampilan lebih mewah!'",serve:"Daging kepiting suwir dan uni berlimpah di atas nasi."},
+  {id:5,name:"うに本鮪５種食べ比べ丼",read:"うにほんまぐろごしゅたべくらべどん",romaji:"Uni Hon-maguro Tabekurabe Don",indo:"Mangkuk Bulu Babi & 5 Jenis Tuna",cat:"donburi",pop:false,price:"白¥6,050 / 赤¥7,150",tastes:["Berlemak premium","Manis","Umami kuat"],ing:["Uni","大トロ (otoro — perut atas)","中トロ (chutoro — perut tengah)","赤身 (akami — daging merah)","漬け (zuke — rendam saus)","トロたく (toro-taku)"],desc:"Perpaduan 5 jenis tuna bluefin premium dari supplier terbaik Jepang 'Yamayuki' dengan uni. Surga bagi pecinta tuna!",tip:"'Tuna-nya dari supplier nomor satu seluruh Jepang. Bisa bandingkan 5 jenis sekaligus — pengalaman langka!'",serve:"Lima jenis tuna dan uni ditata berjejer rapi di atas nasi."},
+  {id:6,name:"浜中産バフンうに丼",read:"はまなかさんばふんうにどん",romaji:"Hamanaka-san Bafun Uni Don",indo:"Mangkuk Bulu Babi Premium Hamanaka",cat:"donburi",pop:false,price:"PREMIUM ¥16,500",tastes:["Super manis","Sangat creamy","Nol pahit"],ing:["Bafun uni Hamanaka (dibesarkan khusus dgn rumput laut kombu)"],desc:"Menu TERMAHAL! Uni dari peternakan Hamanaka dibesarkan dengan rumput laut kombu premium — sama dengan yang dipakai restoran sushi bintang Michelin. Stok sangat terbatas!",tip:"'Ini uni yang sama dengan restoran Michelin. Pengalaman uni terbaik dalam hidup — sekali seumur hidup!'",serve:"Uni premium tersaji penuh di atas nasi, stok sangat terbatas setiap harinya."},
+  {id:7,name:"うに鰻重",read:"うにうなじゅう",romaji:"Uni Unaju",indo:"Kotak Mewah Bulu Babi & Belut",cat:"donburi",pop:false,price:"白¥7,700 / 赤¥8,800",tastes:["Gurih manis saus","Creamy uni","Smoky"],ing:["Uni","Unagi (belut panggang)","Nasi","Saus tare spesial"],desc:"Kombinasi mengejutkan namun sempurna! Belut panggang dan uni dalam kotak lacquer mewah. Makan terpisah dulu, lalu coba campur — hasilnya luar biasa!",tip:"'Makan belutnya dulu, lalu uninya, lalu campur — dijamin kaget karena ternyata sangat cocok!'",serve:"Disajikan dalam kotak lacquer elegan — presentasi sangat mewah dan berkesan."},
+  {id:8,name:"焼魚定食",read:"やきざかなていしょく",romaji:"Yakizakana Teishoku",indo:"Set Makan Ikan Panggang Hokke",cat:"teishoku",pop:false,price:"¥1,540",tastes:["Gurih","Asin ringan","Lemak ikan"],ing:["Ikan Hokke (mackerel besar khas Hokkaido)","Nasi","Sup miso","Lauk kecil"],desc:"Menu paling terjangkau! Ikan Hokke khas Hokkaido dipanggang sempurna. Pilihan ideal untuk yang ingin makan sederhana namun otentik Hokkaido.",tip:"'Menu paling hemat dengan ikan khas Hokkaido — pilihan tepat untuk makan ringan dan otentik!'",serve:"Ikan panggang, nasi, sup miso, dan lauk kecil tersaji lengkap."},
+  {id:9,name:"銀鱈西京焼定食",read:"ぎんたらさいきょうやきていしょく",romaji:"Gintara Saikyo-yaki Teishoku",indo:"Set Makan Ikan Cod Miso Kyoto",cat:"teishoku",pop:false,price:"¥1,540",tastes:["Manis gurih miso","Lembut meleleh","Aromatik"],ing:["Gintara (silver cod / ikan cod perak)","Saikyo miso (miso putih Kyoto)","Nasi","Sup miso"],desc:"'Hidden gem' dengan banyak penggemar setia! Ikan cod direndam miso putih Kyoto lalu dipanggang. Tekstur sangat lembut, rasa manis gurih kompleks — sekali coba pasti ketagihan.",tip:"'Ini menu tersembunyi favorit pelanggan setia kami. Sekali coba pasti ketagihan!'",serve:"Ikan cod panggang berkilat dengan saus miso karamel tersaji elegan."},
+];
+
+const vocabs=[
+  {jp:"うに / 雲丹",read:"uni",id:"Bulu babi laut",note:"Bahan utama restoran ini. Ada dua jenis: putih (ringan elegan) dan merah (kuat intens)"},
+  {jp:"バフンうに",read:"bafun uni",id:"Bulu babi kuning (kecil)",note:"Menu MERAH (赤) — rasa sangat kuat, manis, gurih. Lebih mahal dari murasaki"},
+  {jp:"ムラサキうに",read:"murasaki uni",id:"Bulu babi ungu (besar)",note:"Menu PUTIH (白) — rasa lebih ringan dan elegan. Lebih murah dari bafun"},
+  {jp:"いくら",read:"ikura",id:"Telur salmon",note:"Butiran merah mengkilap yang meletus di mulut. Rasa asin gurih segar"},
+  {jp:"本鮪",read:"hon-maguro",id:"Tuna bluefin asli",note:"Tuna premium dari supplier Yamayuki — terbaik di Jepang"},
+  {jp:"大トロ",read:"otoro",id:"Perut tuna bagian atas",note:"Paling berlemak, paling enak, paling mahal dari semua jenis tuna"},
+  {jp:"中トロ",read:"chutoro",id:"Perut tuna bagian tengah",note:"Lemak seimbang — perpaduan antara gurih berlemak dan segar"},
+  {jp:"赤身",read:"akami",id:"Daging merah tuna",note:"Rendah lemak, rasa bersih dan segar. Pilihan yang lebih ringan"},
+  {jp:"炙り",read:"aburi",id:"Dibakar dengan torch",note:"Menghasilkan aroma smoky dan permukaan sedikit kecokelatan"},
+  {jp:"漬け",read:"zuke",id:"Direndam dalam saus",note:"Direndam kecap dan mirin — rasa lebih kuat, manis gurih kompleks"},
+  {jp:"生",read:"nama",id:"Mentah / segar",note:"Disajikan tanpa proses masak — rasa paling alami dan bersih"},
+  {jp:"酢飯",read:"sushimeshi",id:"Nasi sushi",note:"Nasi dicampur cuka beras — khas restoran seafood Jepang"},
+  {jp:"白米",read:"hakumai",id:"Nasi putih biasa",note:"Nasi tanpa campuran apapun — lebih netral untuk menonjolkan rasa topping"},
+  {jp:"ハーフ",read:"ha-fu",id:"Porsi setengah (half)",note:"Sekitar ¥1.000 lebih murah dari porsi penuh. Cocok untuk wanita atau anak"},
+  {jp:"おかわり無料",read:"okawari muryo",id:"Isi ulang gratis",note:"Nasi DAN kuah sup miso kepiting bisa di-refill gratis! Unggulan layanan"},
+  {jp:"食べ比べ",read:"tabekurabe",id:"Banding-banding rasa",note:"Kata kunci penting — mencicipi beberapa jenis sekaligus untuk perbandingan"},
+  {jp:"丼",read:"donburi",id:"Mangkuk nasi bertoping",note:"Nasi dengan topping seafood berlimpah menumpuk di atasnya"},
+  {jp:"定食",read:"teishoku",id:"Set makan lengkap",note:"Paket komplit: nasi + lauk utama + sup miso + makanan kecil tambahan"},
+  {jp:"西京焼き",read:"saikyo-yaki",id:"Panggang miso Kyoto",note:"Direndam miso putih Kyoto (manis) lalu dipanggang — tekstur sangat lembut"},
+  {jp:"蒲焼き",read:"kabayaki",id:"Panggang saus tare manis",note:"Teknik panggang belut tradisional dengan saus manis gurih khas Jepang"},
+];
+
+const quizzes=[
+  {q:"Pelanggan bertanya 'Menu paling terkenal di sini apa?' — Anda menjawab?",opts:["焼魚定食","５大うに食べ比べ丼","うな重","トロサーモンいくら丼"],ans:1,exp:"５大うに食べ比べ丼 adalah menu nomor 1 — 5 jenis uni dalam satu mangkuk, sangat langka di mana pun!"},
+  {q:"Pelanggan bilang 'Saya suka rasa yang kuat dan intens.' Anda rekomendasikan uni jenis apa?",opts:["白 (Murasaki Uni)","赤 (Bafun Uni)","Kedua-duanya sama saja","Tanyakan ke chef dulu"],ans:1,exp:"赤 (Bafun Uni) memiliki rasa yang lebih kuat, gurih, dan manis intens. 白 (Murasaki) lebih ringan dan elegan."},
+  {q:"Menu うにとろサーモン丼 menyajikan salmon dengan cara apa saja?",opts:["Dikukus dan digoreng","生(mentah), 漬け(rendam saus), 炙り(dibakar)","Hanya mentah saja","Dibakar dan dikukus"],ans:1,exp:"Salmon toro disajikan 3 cara sekaligus: 生(mentah), 漬け(direndam saus kecap), dan 炙り(dibakar torch)!"},
+  {q:"Menu 浜中産バフンうに丼 harganya berapa?",opts:["¥7,700","¥11,000","¥16,500","¥8,800"],ans:2,exp:"¥16,500 — menu TERMAHAL di Yoichiya! Uni premium dari peternakan Hamanaka, setara dengan restoran Michelin."},
+  {q:"Apa arti teknik memasak 炙り (aburi)?",opts:["Dikukus dengan uap panas","Direndam dalam saus kecap","Dibakar sebentar dengan blowtorch","Direbus dalam air mendidih"],ans:2,exp:"炙り (aburi) = dibakar sebentar dengan blowtorch. Menghasilkan aroma smoky dan permukaan sedikit kecokelatan."},
+  {q:"おかわり無料 artinya apa di Yoichiya?",opts:["Semua topping gratis","Nasi dan kuah sup miso kepiting bisa refill gratis","Semua minuman refill gratis","Menu bisa diganti gratis"],ans:1,exp:"おかわり無料 = isi ulang gratis! Nasi (ご飯) dan kuah sup miso kepiting bisa di-refill tanpa biaya tambahan."},
+  {q:"Pelanggan tanya 'Apa beda 白 dan 赤?' Jawaban profesional terbaik adalah?",opts:["Keduanya sama saja tidak ada beda","白 lebih enak karena lebih murah","Tergantung selera — 白 ringan elegan, 赤 kuat dan intens","赤 selalu lebih enak dari 白"],ans:2,exp:"Jawaban profesional! Jelaskan karakter keduanya secara objektif, lalu biarkan pelanggan memilih sesuai selera sendiri."},
+  {q:"Menu mana yang disebut sebagai 'hidden gem' dengan banyak penggemar setia?",opts:["うにいくら丼","銀鱈西京焼定食","うに鰻重","焼魚定食"],ans:1,exp:"銀鱈西京焼定食 — ikan cod direndam miso putih Kyoto lalu dipanggang. Tidak semua tahu, tapi yang pernah coba pasti ketagihan!"},
+];
+
+const scenes=[
+  {title:"Rekomendasi",icon:"💬",
+   cjp:"おすすめは何ですか？",cro:"Osusume wa nan desu ka?",cid:"Apa yang Anda rekomendasikan?",
+   sjp:"はい、一番人気は「５大うに食べ比べ丼」でございます！５種類のうにを一度に食べ比べできる当店自慢の一品です。ご飯は酢飯か白米、どちらになさいますか？",
+   sro:"Hai, ichiban ninki wa '5-dai uni tabekurabe don' de gozaimasu! 5-shurui no uni wo ichido ni tabekurabe dekiru otenmise jiman no ippin desu. Gohan wa sushimeshi ka hakumai, dochira ni nasaimasu ka?",
+   sid:"Ya, yang paling populer adalah '5 Jenis Bulu Babi Perbandingan'! Menu kebanggaan kami untuk mencicipi 5 uni sekaligus. Nasinya mau sushi rice atau nasi putih?",
+   tip:"Selalu sebutkan menu nomor 1 dulu. Lalu langsung tawarkan pilihan nasi agar pelanggan merasa dilayani secara personal."},
+  {title:"Putih vs Merah",icon:"⚖️",
+   cjp:"白と赤の違いは何ですか？",cro:"Shiro to aka no chigai wa nan desu ka?",cid:"Apa beda uni putih dan merah?",
+   sjp:"白はムラサキうにで、さっぱりとした上品な甘みがございます。赤はバフンうにで、濃厚でしっかりした甘みが特徴です。濃い味がお好きな方には赤がおすすめです！",
+   sro:"Shiro wa murasaki uni de, sappari to shita jouhin na amami ga gozaimasu. Aka wa bafun uni de, noukou de shikkari shita amami ga tokucho desu. Koi aji ga osuki na kata ni wa aka ga osusume desu!",
+   sid:"Putih adalah Murasaki Uni — ringan dan manisnya elegan. Merah adalah Bafun Uni — kaya dan manisnya sangat intens. Untuk yang suka rasa kuat, kami rekomendasikan yang merah!",
+   tip:"Jangan langsung bilang satu lebih enak. Jelaskan karakter masing-masing secara objektif — ini menunjukkan profesionalisme tinggi."},
+  {title:"Menawarkan Topping",icon:"✨",
+   cjp:"トッピングのおすすめはありますか？",cro:"Toppingu no osusume wa arimasu ka?",cid:"Ada topping yang direkomendasikan?",
+   sjp:"はい！追いうにで２倍のうにを楽しんでいただいたり、大玉ホタテや特大タラバ棒肉もございます。少し豪華にしたい方には特大タラバがとてもおすすめです！",
+   sro:"Hai! Oi-uni de nibai no uni wo tanoshinde itadaitari, otama hotate ya tokudai taraba bo-niku mo gozaimasu. Sukoshi goka ni shitai kata ni wa tokudai taraba ga taihen osusume desu!",
+   sid:"Ya! Bisa tambah uni jadi 2x lipat dengan 追いうに, atau ada scallop besar dan king crab jumbo. Untuk tampilan lebih mewah, king crab jumbo sangat direkomendasikan!",
+   tip:"Tawarkan topping di akhir sebelum pelanggan memutuskan. Sebutkan 2-3 pilihan spesifik agar tidak membingungkan pelanggan."},
+  {title:"Menu Musiman",icon:"🌸",
+   cjp:"期間限定メニューはありますか？",cro:"Kikan gentei menyu wa arimasu ka?",cid:"Apakah ada menu musiman?",
+   sjp:"はい！夏は「小樽産うに食べ比べ丼」が5月〜8月に、冬は「３大蟹食べ比べ丼」が10月〜3月にございます。本日の価格はスタッフにお尋ねください！",
+   sro:"Hai! Natsu wa 'Otaru-san uni tabekurabe don' ga 5-gatsu~8-gatsu ni, fuyu wa '3-dai kani tabekurabe don' ga 10-gatsu~3-gatsu ni gozaimasu. Honjitsu no nedan wa sutaffu ni otazune kudasai!",
+   sid:"Ya! Musim panas ada 'Bulu Babi Lokal Otaru' (Mei–Agustus), musim dingin ada '3 Jenis Kepiting' (Oktober–Maret). Untuk harga hari ini, silakan tanyakan ke staf.",
+   tip:"Untuk menu musiman, selalu konfirmasi harga ke staf senior dulu — harga bisa berubah setiap hari tergantung hasil tangkapan laut."},
+];
+
+const toppings=[
+  {jp:"うに倍のせ",id:"Uni porsi double (2x lipat)",price:"¥7,700"},
+  {jp:"追いうに (白)",id:"Tambah Murasaki Uni",price:"¥2,750"},
+  {jp:"追いうに (赤)",id:"Tambah Bafun Uni",price:"¥3,850"},
+  {jp:"大玉ホタテ",id:"Scallop besar Hokkaido",price:"¥770"},
+  {jp:"ボタンエビ",id:"Udang botan",price:"¥770"},
+  {jp:"余市産甘エビ",id:"Udang manis dari Yoichi",price:"¥770"},
+  {jp:"特大タラバ棒肉",id:"King crab jumbo (tarabagani)",price:"¥2,750"},
+  {jp:"ズワイ蟹フレーク",id:"Snow crab suwir",price:"¥1,100"},
+  {jp:"追いいくら",id:"Tambah telur salmon",price:"¥1,100"},
+  {jp:"鮑 (普通/特大)",id:"Abalon Hokkaido",price:"¥880/¥1,760"},
+  {jp:"とびっこ",id:"Telur ikan terbang (renyah berbutir)",price:"¥440"},
+  {jp:"牛とろフレーク",id:"Daging sapi Tokachi suwir",price:"¥550"},
+  {jp:"海苔",id:"Rumput laut kering",price:"¥220"},
+];
+
+const upsells=[
+  {when:"Pelanggan pesan 5大うに丼",rec:"Tawarkan 追いうに atau うに倍のせ — untuk penggemar berat uni"},
+  {when:"Budget pelanggan terlihat tinggi",rec:"Rekomendasikan 特大タラバ棒肉 (¥2,750) untuk tampilan lebih wow dan premium"},
+  {when:"Pelanggan ragu-ragu soal topping",rec:"Mulai dari 大玉ホタテ atau ボタンエビ (¥770) — harga terjangkau, nilai tinggi"},
+  {when:"Ingin tambah tekstur dan warna",rec:"Tawarkan とびっこ (¥440) — berbutir kecil renyah, harga paling hemat"},
+];
+
+const badgeDefs=[
+  {id:"menu5",label:"Menu Explorer",desc:"Buka 5 menu berbeda",icon:"🗺️",needed:5,stat:"menuOpened"},
+  {id:"flip10",label:"Flash Master",desc:"Balik 10 kartu kosakata",icon:"🃏",needed:10,stat:"cardsFlipped"},
+  {id:"quiz5",label:"Quiz Warrior",desc:"Jawab 5 soal dengan benar",icon:"⚔️",needed:5,stat:"quizCorrect"},
+  {id:"xp100",label:"XP Hunter",desc:"Kumpulkan 100 XP",icon:"💎",needed:100,stat:"totalXp"},
+  {id:"roleall",label:"Actor",desc:"Lihat semua 4 skenario roleplay",icon:"🎭",needed:4,stat:"scenesViewed"},
+];
+
+let st={xp:0,totalXp:0,menuOpened:new Set(),cardsFlipped:new Set(),quizCorrect:0,scenesViewed:new Set(),qIdx:0,qAnswered:false,qScore:0,qDone:false,selMenu:null,filter:'all',search:'',scene:0,sceneShown:{},earnedBadges:new Set()};
+
+function gainXp(n){
+  st.xp+=n;st.totalXp+=n;
+  const pct=Math.min(99,(st.xp%100));
+  const lv=Math.floor(st.xp/100)+1;
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-txt').textContent=st.xp+' XP';
+  document.getElementById('lv-txt').textContent='Lv.'+lv+' Trainee';
+  checkBadges();
+}
+
+function checkBadges(){
+  badgeDefs.forEach(b=>{
+    if(st.earnedBadges.has(b.id))return;
+    let v=0;
+    if(b.stat==='menuOpened')v=st.menuOpened.size;
+    else if(b.stat==='cardsFlipped')v=st.cardsFlipped.size;
+    else if(b.stat==='quizCorrect')v=st.quizCorrect;
+    else if(b.stat==='totalXp')v=st.totalXp;
+    else if(b.stat==='scenesViewed')v=st.scenesViewed.size;
+    if(v>=b.needed){
+      st.earnedBadges.add(b.id);
+      const el=document.getElementById('badge-toast');
+      el.textContent=b.icon+' '+b.label+' unlocked!';el.style.display='inline-block';
+      setTimeout(()=>{el.style.display='none';},3000);
+    }
+  });
+}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='stats')renderStats();
+}
+
+// MENU
+function filterMenu(val){st.search=val;renderMenuGrid();}
+function setFilter(cat,btn){
+  st.filter=cat;
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderMenuGrid();
+}
+
+function renderMenuGrid(){
+  const grid=document.getElementById('menuGrid');
+  const filtered=menus.filter(m=>{
+    const catOk=st.filter==='all'||(st.filter==='popular'&&m.pop)||m.cat===st.filter;
+    const search=st.search;
+    const searchOk=!search||m.name.includes(search)||m.indo.toLowerCase().includes(search.toLowerCase())||m.romaji.toLowerCase().includes(search.toLowerCase());
+    return catOk&&searchOk;
+  });
+  grid.innerHTML=filtered.map(m=>`
+    <div class="menu-card${st.selMenu===m.id?' sel':''}" onclick="openMenu(${m.id})">
+      <div>
+        <span class="card-cat">${m.cat==='donburi'?'Donburi':'Set makan'}</span>
+        ${m.pop?'<span class="card-pop">⭐ Populer</span>':''}
+      </div>
+      <div class="card-name">${m.name}</div>
+      <div class="card-romaji">${m.romaji}</div>
+      <div class="card-indo">${m.indo}</div>
+      <div>${m.tastes.map(t=>`<span class="taste-tag">${t}</span>`).join('')}</div>
+      <div class="card-price">${m.price}</div>
+    </div>`).join('');
+}
+
+function openMenu(id){
+  const m=menus.find(x=>x.id===id);
+  st.selMenu=id;
+  if(!st.menuOpened.has(id)){st.menuOpened.add(id);gainXp(5);}
+  renderMenuGrid();
+  const p=document.getElementById('detailPanel');
+  p.style.display='block';
+  p.innerHTML=`
+    <div class="detail">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+        <div>
+          <div style="font-size:20px;font-weight:800;color:#e8e8f0;margin-bottom:3px">${m.name}</div>
+          <div style="font-size:12px;color:#888">${m.read} · ${m.romaji}</div>
+          <div style="font-size:14px;color:#ccc;margin-top:3px">${m.indo}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:16px;font-weight:700;color:#f4a800">${m.price}</div>
+          ${m.pop?'<div style="font-size:11px;color:#f4a800;margin-top:3px">⭐ Menu populer</div>':''}
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-box">
+          <div class="det-label">Deskripsi</div>
+          <div class="det-body">${m.desc}</div>
+        </div>
+        <div>
+          <div class="detail-box" style="margin-bottom:10px">
+            <div class="det-label">Bahan utama</div>
+            ${m.ing.map(i=>`<div class="ing-item">· ${i}</div>`).join('')}
+          </div>
+          <div class="detail-box">
+            <div class="det-label">Cara penyajian</div>
+            <div class="det-body" style="font-size:12px">${m.serve}</div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box">
+        <div class="det-label">💡 Tips menjual ke pelanggan</div>
+        <div class="det-body">${m.tip}</div>
+      </div>
+      <button class="close-btn" onclick="closeDetail()">Tutup ✕</button>
+    </div>`;
+  p.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function closeDetail(){
+  st.selMenu=null;
+  document.getElementById('detailPanel').style.display='none';
+  renderMenuGrid();
+}
+
+// VOCAB
+function renderVocab(){
+  document.getElementById('vocabGrid').innerHTML=vocabs.map((v,i)=>`
+    <div class="flip-wrap" onclick="flipCard(${i})">
+      <div class="flip-inner" id="flip-${i}">
+        <div class="flip-f">
+          <div class="flip-jp">${v.jp}</div>
+          <div class="flip-ro">${v.read}</div>
+          <div class="flip-hint">klik untuk balik</div>
+        </div>
+        <div class="flip-b">
+          <div class="flip-id">${v.id}</div>
+          <div class="flip-note">${v.note}</div>
+        </div>
+      </div>
+    </div>`).join('');
+  document.getElementById('vocabTable').innerHTML=vocabs.map(v=>`
+    <div class="vocab-row">
+      <span class="vj">${v.jp}</span>
+      <span class="vi">${v.id}</span>
+      <span class="vn">${v.note}</span>
+    </div>`).join('');
+}
+
+function flipCard(i){
+  document.getElementById('flip-'+i).classList.toggle('flipped');
+  if(!st.cardsFlipped.has(i)){st.cardsFlipped.add(i);gainXp(3);}
+}
+
+// QUIZ
+function renderQuiz(){
+  const area=document.getElementById('quizArea');
+  if(st.qDone){
+    const pct=Math.round((st.qScore/quizzes.length)*100);
+    area.innerHTML=`
+      <div class="result-center">
+        <div class="result-icon">${pct>=80?'🏆':pct>=60?'⭐':'📚'}</div>
+        <div class="result-score">${st.qScore} / ${quizzes.length}</div>
+        <div class="result-msg">${pct>=80?'Luar biasa! Kamu siap bekerja sebagai staf profesional Yoichiya!':pct>=60?'Bagus! Ulangi sekali lagi untuk hasil sempurna.':'Terus berlatih! Pelajari lagi menu-menunya ya.'}</div>
+        <div class="result-btns">
+          <button class="rbtn primary" onclick="resetQuiz()">🔄 Ulangi kuis</button>
+          <button class="rbtn" onclick="showPage('menu',document.querySelectorAll('.nav-btn')[0])">📋 Belajar lagi</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q=quizzes[st.qIdx];
+  const pct=Math.round((st.qIdx/quizzes.length)*100);
+  area.innerHTML=`
+    <div class="quiz-prog-bar"><div class="quiz-prog-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-meta"><span>Soal ${st.qIdx+1} dari ${quizzes.length}</span><span>✅ ${st.qScore} benar</span></div>
+    <div class="quiz-q-box">
+      <div class="quiz-q-label">Pertanyaan ${st.qIdx+1}</div>
+      <div class="quiz-q-text">${q.q}</div>
+    </div>
+    ${q.opts.map((o,i)=>`<button class="quiz-opt" id="qopt-${i}" onclick="answerQ(${i})">${['A','B','C','D'][i]}. ${o}</button>`).join('')}
+    <div id="qexp"></div>`;
+}
+
+function answerQ(idx){
+  if(st.qAnswered)return;
+  st.qAnswered=true;
+  const q=quizzes[st.qIdx];
+  const ok=idx===q.ans;
+  if(ok){st.qScore++;st.quizCorrect++;gainXp(20);}
+  document.querySelectorAll('.quiz-opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans)b.classList.add('correct');
+    else if(i===idx)b.classList.add('wrong');
+  });
+  document.getElementById('qexp').innerHTML=`
+    <div class="quiz-exp">${ok?'🎉 Benar! ':'💡 Penjelasan: '}${q.exp}</div>
+    <button class="next-btn" onclick="nextQ()">${st.qIdx+1>=quizzes.length?'Lihat Hasil →':'Soal Berikutnya →'}</button>`;
+}
+
+function nextQ(){
+  st.qIdx++;st.qAnswered=false;
+  if(st.qIdx>=quizzes.length)st.qDone=true;
+  renderQuiz();
+}
+
+function resetQuiz(){
+  st.qIdx=0;st.qAnswered=false;st.qScore=0;st.qDone=false;
+  renderQuiz();
+}
+
+// ROLEPLAY
+function renderSceneTabs(){
+  document.getElementById('sceneTabs').innerHTML=scenes.map((s,i)=>`
+    <button class="sc-btn${i===st.scene?' on':''}" onclick="setScene(${i})">${s.icon} ${s.title}</button>`).join('');
+}
+
+function setScene(i){
+  st.scene=i;
+  if(!st.scenesViewed.has(i)){st.scenesViewed.add(i);gainXp(8);}
+  renderSceneTabs();renderSceneContent();
+}
+
+function renderSceneContent(){
+  const s=scenes[st.scene];
+  const shown=st.sceneShown[st.scene];
+  document.getElementById('sceneArea').innerHTML=`
+    <div class="scene-layout">
+      <div class="scene-card">
+        <div class="bubble-label">Pelanggan berkata:</div>
+        <div class="bubble cust-bubble">
+          <div class="bub-jp">${s.cjp}</div>
+          <div class="bub-ro">${s.cro}</div>
+          <div class="bub-id">${s.cid}</div>
+        </div>
+      </div>
+      <div class="scene-card">
+        <div class="bubble-label">Respon staf (kamu):</div>
+        ${shown?`<div class="bubble staff-bubble">
+          <div class="bub-jp">${s.sjp}</div>
+          <div class="bub-ro">${s.sro}</div>
+          <div class="bub-id">${s.sid}</div>
+        </div>`:`<div class="reveal-center">
+          <div class="reveal-hint">Coba jawab sendiri dulu di pikiran Anda, lalu klik untuk lihat contoh jawaban!</div>
+          <button class="reveal-btn" onclick="revealScene()">Lihat contoh jawaban (+8 XP)</button>
+        </div>`}
+      </div>
+    </div>
+    <div class="tip-row"><b>Tips profesional:</b> ${s.tip}</div>`;
+}
+
+function revealScene(){
+  st.sceneShown[st.scene]=true;gainXp(8);
+  renderSceneContent();
+}
+
+// TOPPING
+function renderToppings(){
+  document.getElementById('toppingList').innerHTML=toppings.map(t=>`
+    <div class="top-row">
+      <span class="top-jp">${t.jp}</span>
+      <span class="top-id">${t.id}</span>
+      <span class="price-tag">${t.price}</span>
+    </div>`).join('');
+  document.getElementById('upsellTips').innerHTML=upsells.map(u=>`
+    <div class="upsell"><b>${u.when}:</b> ${u.rec}</div>`).join('');
+}
+
+// STATS
+function renderStats(){
+  document.getElementById('s-xp').textContent=st.totalXp;
+  document.getElementById('s-lv').textContent=Math.floor(st.xp/100)+1;
+  document.getElementById('s-quiz').textContent=st.quizCorrect+'/8';
+  document.getElementById('s-menu').textContent=st.menuOpened.size;
+  document.getElementById('s-flip').textContent=st.cardsFlipped.size;
+  document.getElementById('s-role').textContent=st.scenesViewed.size;
+  document.getElementById('badgeGrid').innerHTML=badgeDefs.map(b=>{
+    const earned=st.earnedBadges.has(b.id);
+    let v=0;
+    if(b.stat==='menuOpened')v=st.menuOpened.size;
+    else if(b.stat==='cardsFlipped')v=st.cardsFlipped.size;
+    else if(b.stat==='quizCorrect')v=st.quizCorrect;
+    else if(b.stat==='totalXp')v=st.totalXp;
+    else if(b.stat==='scenesViewed')v=st.scenesViewed.size;
+    return`<div class="badge-item${earned?' earned':''}">
+      <div class="badge-icon">${earned?b.icon:'❓'}</div>
+      <div class="badge-name">${b.label}</div>
+      <div class="badge-desc">${b.desc}</div>
+      <div class="badge-prog">${Math.min(v,b.needed)}/${b.needed}</div>
+    </div>`;}).join('');
+}
+
+function resetAll(){
+  if(confirm('Reset semua progress belajar?')){
+    st={xp:0,totalXp:0,menuOpened:new Set(),cardsFlipped:new Set(),quizCorrect:0,scenesViewed:new Set(),qIdx:0,qAnswered:false,qScore:0,qDone:false,selMenu:null,filter:'all',search:'',scene:0,sceneShown:{},earnedBadges:new Set()};
+    document.getElementById('xp-fill').style.width='0%';
+    document.getElementById('xp-txt').textContent='0 XP';
+    document.getElementById('lv-txt').textContent='Lv.1 Trainee';
+    renderMenuGrid();renderVocab();renderQuiz();renderSceneTabs();renderSceneContent();renderToppings();
+  }
+}
+
+// Init
+renderMenuGrid();renderVocab();renderQuiz();renderSceneTabs();renderSceneContent();renderToppings();
+</script>
+</body>
+</html>
