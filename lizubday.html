@@ -44,6 +44,61 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ===== TAP TO OPEN OVERLAY ===== */
+.tap-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: radial-gradient(circle at 50% 45%, rgba(108, 92, 231, 0.25), rgba(11, 8, 24, 0.96) 72%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  cursor: pointer;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+.tap-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tap-badge {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--lavender);
+  opacity: 0.8;
+  margin-bottom: 12px;
+}
+.tap-title {
+  font-family: 'Comfortaa', sans-serif;
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--white-soft), var(--lavender), var(--pink-soft));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 24px;
+}
+.tap-btn {
+  padding: 13px 30px;
+  border-radius: 50px;
+  border: 1px solid rgba(240, 171, 252, 0.5);
+  background: rgba(44, 26, 99, 0.55);
+  color: var(--white-soft);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  box-shadow: 0 0 30px rgba(240, 171, 252, 0.22);
+  animation: pulse-border 2s infinite;
+}
+
 /* ===== MUSIC CONTROLLER (RESPONSIVE FLOATING) ===== */
 .music-toggle {
   position: fixed;
@@ -493,7 +548,7 @@ section {
 
 .traits-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(280px, 1fr));
   gap: 20px;
   max-width: 950px;
   width: 100%;
@@ -1048,10 +1103,16 @@ section {
 </head>
 <body>
 
-<!-- Audio Element: Online CDN Stream with local fallback -->
+<!-- Tap to Open Overlay (triggers audio reliably on first tap/click) -->
+<div class="tap-overlay" id="tapOverlay" onclick="unlockAndStartMusic()">
+  <div class="tap-badge">✦ 12:09 • liz + ୨ৎ ✦</div>
+  <div class="tap-title">Lizu ʚɞ</div>
+  <div class="tap-btn">Buka</div>
+</div>
+
+<!-- Audio Element: Local MP3 with online fallback -->
 <audio id="bgm" loop preload="auto">
-  <source src="https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg" type="audio/ogg">
-  <source src="bgm.mp3" type="audio/mp3">
+  <source src="etc/music.mp3" type="audio/mpeg">
 </audio>
 
 <!-- Floating Music Toggle -->
@@ -1089,7 +1150,7 @@ section {
   <div class="hero-umbrella">☔ ʚɞ</div>
   <div class="hero-quote">"when i fly towards u 🪶"</div>
   <div class="hero-subtitle">a birthday letter for</div>
-  <h1 class="hero-name">Liz ʚɞ</h1>
+  <h1 class="hero-name">˗ˏˋ Lizu ʚɞ ´ˎ˗</h1>
   <p class="hero-date">✦ December 9th ✦</p>
   <div class="hero-easter-egg">12:09 • liz + ୨ৎ</div>
 
@@ -1251,7 +1312,7 @@ section {
 
 <!-- ===== SECTION 7: CANDLE ===== -->
 <section id="candle-section">
-  <p class="candle-prompt reveal">— make a wish & blow the candles —</p>
+  <p class="candle-prompt reveal">— make a wish & blow the candles —</p><br>
   <div class="candle-container reveal-scale" id="candleContainer"></div>
   <button class="blow-btn reveal" id="blowBtn" onclick="blowCandles()">🌬️ Tiup Lilinnya</button>
   <div class="blown-message" id="blownMsg">
@@ -1259,7 +1320,7 @@ section {
     <span style="font-size: 0.95rem; color: var(--lavender); font-family: 'Quicksand', sans-serif;">Happy Birthday, Lizu~ ʚɞ</span>
   </div>
 </section>
-
+<br>
 <!-- ===== SECTION 8: FINALE ===== -->
 <section id="finale">
   <div class="reveal-scale">
@@ -1269,15 +1330,17 @@ section {
       Kamu layak dapat semua kebahagiaan di dunia.
     </p>
     <p class="finale-sub">✦ with love & warm matcha 🍵 ✦</p>
-    <p class="finale-sign">— from someone who always roots for you ♡</p>
+    <p class="finale-sign">— from dim</p>
   </div>
 </section>
 
 <script>
-// ===== MUSIC CONTROLLER WITH SEAMLESS AUTOPLAY =====
+// ===== MUSIC CONTROLLER WITH TAP-TO-OPEN & AUTOPLAY FALLBACK =====
 const bgm = document.getElementById('bgm');
+bgm.volume = 0.70; // volume (0.0 - 1.0)
 const musicBtn = document.getElementById('musicBtn');
 const musicStatus = document.getElementById('musicStatus');
+const tapOverlay = document.getElementById('tapOverlay');
 let isPlaying = false;
 
 function setMusicUIPlaying() {
@@ -1285,6 +1348,7 @@ function setMusicUIPlaying() {
   musicBtn.classList.add('music-playing');
   musicBtn.classList.remove('music-paused-pulse');
   musicStatus.innerText = 'Musik Nyala ♪';
+  if (tapOverlay) tapOverlay.classList.add('hidden');
 }
 
 function setMusicUIPaused() {
@@ -1294,15 +1358,26 @@ function setMusicUIPaused() {
 }
 
 function startMusic() {
-  if (isPlaying) return;
+  if (isPlaying) {
+    if (tapOverlay) tapOverlay.classList.add('hidden');
+    return;
+  }
   bgm.play().then(() => {
     setMusicUIPlaying();
   }).catch(() => {
-    // Autoplay blocked by browser policy until interaction
+    // Autoplay blocked until direct tap/click
   });
 }
 
-function toggleMusic(fromUserClick = false) {
+function unlockAndStartMusic() {
+  bgm.play().then(() => {
+    setMusicUIPlaying();
+  }).catch(() => {
+    if (tapOverlay) tapOverlay.classList.add('hidden');
+  });
+}
+
+function toggleMusic() {
   if (isPlaying) {
     bgm.pause();
     setMusicUIPaused();
@@ -1315,23 +1390,8 @@ function toggleMusic(fromUserClick = false) {
   }
 }
 
-// 1. Try immediate autoplay on page load
 window.addEventListener('DOMContentLoaded', startMusic);
 window.addEventListener('load', startMusic);
-
-// 2. Guaranteed trigger on ANY first mobile or desktop interaction (touch, tap, scroll, click, keydown)
-const interactionEvents = ['touchstart', 'touchend', 'scroll', 'click', 'pointerdown', 'keydown'];
-function triggerOnFirstInteraction() {
-  startMusic();
-  interactionEvents.forEach(evt => {
-    window.removeEventListener(evt, triggerOnFirstInteraction);
-    document.removeEventListener(evt, triggerOnFirstInteraction);
-  });
-}
-interactionEvents.forEach(evt => {
-  window.addEventListener(evt, triggerOnFirstInteraction, { passive: true, once: true });
-  document.addEventListener(evt, triggerOnFirstInteraction, { passive: true, once: true });
-});
 
 // ===== STARFIELD =====
 (function createStars() {
